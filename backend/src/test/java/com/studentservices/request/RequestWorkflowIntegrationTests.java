@@ -221,6 +221,25 @@ class RequestWorkflowIntegrationTests {
     }
 
     @Test
+    void deactivatedServiceKeepsExistingRequests() throws Exception {
+        long id = submitRequest();
+        postAs(admin, "/api/admin/services/" + service.getId() + "/deactivate", null).andExpect(status().isOk());
+
+        postAs(student, "/api/requests", submissionFor(service)).andExpect(status().isNotFound());
+        staffAction(reviewer, id, "claim", null).andExpect(status().isOk());
+        staffAction(reviewer, id, "request-revision", COMMENT).andExpect(status().isOk());
+        postAs(student, "/api/requests/" + id + "/resubmit", REVISION).andExpect(status().isOk());
+        staffAction(reviewer, id, "resume", null).andExpect(status().isOk());
+        staffAction(reviewer, id, "approve", "{}").andExpect(status().isOk());
+
+        getAs(student, "/api/requests/" + id)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("APPROVED"))
+                .andExpect(jsonPath("$.service.name").value("Certificate"))
+                .andExpect(jsonPath("$.history", hasSize(6)));
+    }
+
+    @Test
     void endpointsAreRestrictedByRole() throws Exception {
         long id = submitRequest();
 

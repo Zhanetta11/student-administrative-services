@@ -15,5 +15,10 @@ public interface AdministrativeServiceRepository
     @EntityGraph(attributePaths = "department")
     Optional<AdministrativeService> findByIdAndActiveTrue(Long id);
 
+    @EntityGraph(attributePaths = "department")
+    List<AdministrativeService> findAllByOrderByNameAsc();
+
+    List<AdministrativeService> findByDepartment_IdAndNameIgnoreCase(Long departmentId, String name);
+
     boolean existsByName(String name);
 }
