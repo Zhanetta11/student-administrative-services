@@ -44,6 +44,16 @@ export interface DepartmentContent {
   description: string
 }
 
+export interface ManagedService extends AdministrativeService {
+  active: boolean
+}
+
+export interface ServiceContent {
+  name: string
+  description: string
+  departmentId: number
+}
+
 export interface RequestSummary {
   id: number
   subject: string

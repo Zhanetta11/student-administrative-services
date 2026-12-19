@@ -3,9 +3,11 @@ import type {
   CurrentUser,
   DepartmentContent,
   DepartmentDetails,
+  ManagedService,
   RequestContent,
   RequestDetails,
   RequestSummary,
+  ServiceContent,
 } from '../types/api'
 import { get, post, put } from './client'
 
@@ -48,4 +50,14 @@ export const adminDepartmentsApi = {
   create: (content: DepartmentContent) => post<DepartmentDetails>('/admin/departments', content),
   update: (id: string, content: DepartmentContent) =>
     put<DepartmentDetails>(`/admin/departments/${encodeURIComponent(id)}`, content),
+}
+
+export const adminServicesApi = {
+  list: () => get<ManagedService[]>('/admin/services'),
+  details: (id: string) => get<ManagedService>(`/admin/services/${encodeURIComponent(id)}`),
+  create: (content: ServiceContent) => post<ManagedService>('/admin/services', content),
+  update: (id: string, content: ServiceContent) =>
+    put<ManagedService>(`/admin/services/${encodeURIComponent(id)}`, content),
+  setActive: (id: number, active: boolean) =>
+    post<ManagedService>(`/admin/services/${id}/${active ? 'activate' : 'deactivate'}`),
 }

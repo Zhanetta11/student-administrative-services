@@ -8,6 +8,8 @@ import { PageHeader } from '../components/PageHeader'
 import { AdminOverviewPage } from '../features/admin/AdminOverviewPage'
 import { EditDepartmentPage, NewDepartmentPage } from '../features/admin/DepartmentEditorPage'
 import { DepartmentsPage } from '../features/admin/DepartmentsPage'
+import { EditServicePage, NewServicePage } from '../features/admin/ServiceEditorPage'
+import { ServicesManagementPage } from '../features/admin/ServicesManagementPage'
 import { useAuth, useCurrentUser } from '../features/auth/AuthContext'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HOME_PATHS, ProtectedRoute } from '../features/auth/ProtectedRoute'
@@ -64,6 +66,9 @@ export function App() {
           </Route>
           <Route element={<ProtectedRoute role="ADMIN" />}>
             <Route path="/admin" element={<AdminOverviewPage />} />
+            <Route path="/admin/services" element={<ServicesManagementPage />} />
+            <Route path="/admin/services/new" element={<NewServicePage />} />
+            <Route path="/admin/services/:id" element={<EditServicePage />} />
             <Route path="/admin/departments" element={<DepartmentsPage />} />
             <Route path="/admin/departments/new" element={<NewDepartmentPage />} />
             <Route path="/admin/departments/:id" element={<EditDepartmentPage />} />

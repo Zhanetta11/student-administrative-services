@@ -9,6 +9,7 @@ export const NAVIGATION = {
   STAFF: [{ to: '/staff', label: 'nav.queue', icon: Inbox }],
   ADMIN: [
     { to: '/admin', label: 'nav.overview', icon: LayoutDashboard },
+    { to: '/admin/services', label: 'nav.services', icon: Landmark },
     { to: '/admin/departments', label: 'nav.departments', icon: Building2 },
   ],
 } as const

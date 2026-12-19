@@ -39,7 +39,11 @@ export function AdminOverviewPage() {
                 ]}
               />
               <section aria-labelledby="service-catalog" className="mt-10">
-                <SectionHeader id="service-catalog" title={t('admin.catalog')} />
+                <SectionHeader
+                  id="service-catalog"
+                  title={t('admin.catalog')}
+                  link={{ to: '/admin/services', label: t('admin.manageServices') }}
+                />
                 {data.length === 0 ? (
                   <EmptyState message={t('services.empty')} />
                 ) : (
