@@ -1,0 +1,44 @@
+@import "tailwindcss";
+@import "@fontsource-variable/source-sans-3";
+@import "@fontsource-variable/source-serif-4";
+
+@theme {
+  --font-sans: "Source Sans 3 Variable", "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+
+  --color-navy-50: #f0f4fa;
+  --color-navy-100: #dce6f3;
+  --color-navy-200: #b9cbe4;
+  --color-navy-300: #8ba8cf;
+  --color-navy-600: #2b5497;
+  --color-navy-700: #1f4079;
+  --color-navy-800: #17315f;
+  --color-navy-900: #10244a;
+  --color-canvas: #f6f7f8;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-base text-neutral-800 antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-serif text-navy-900;
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-navy-600);
+    outline-offset: 2px;
+  }
+}

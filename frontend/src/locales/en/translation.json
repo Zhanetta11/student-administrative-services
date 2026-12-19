@@ -1,0 +1,242 @@
+{
+  "app": {
+    "name": "Student Administrative Services",
+    "skipToContent": "Skip to content",
+    "mainNavigation": "Main navigation"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "services": "Services",
+    "myRequests": "My requests",
+    "queue": "Department requests",
+    "overview": "Overview",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…"
+  },
+  "roles": {
+    "STUDENT": "Student",
+    "STAFF": "Staff",
+    "ADMIN": "Administrator"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "refresh": "Refresh",
+    "cancel": "Cancel",
+    "view": "View",
+    "viewRequest": "View request: {{subject}}",
+    "optional": "optional",
+    "characters": "{{count}} of {{max}} characters"
+  },
+  "errors": {
+    "network": "The server cannot be reached. Check your connection and try again.",
+    "badRequest": "Some of the information is not valid. Check the form and try again.",
+    "unauthorized": "Your session has ended. Sign in again.",
+    "forbidden": "You do not have permission to do this.",
+    "notFound": "This record does not exist or is not available to you.",
+    "conflict": "This request has changed since you opened it. The latest version is shown below.",
+    "unexpected": "The server could not complete the operation. Try again later."
+  },
+  "validation": {
+    "required": "Fill in this field.",
+    "email": "Enter a valid email address.",
+    "maxLength": "Use no more than {{max}} characters.",
+    "minLength": "Write at least {{min}} characters.",
+    "invalid": "This value was not accepted."
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use your university account.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalidCredentials": "The email or password is incorrect.",
+    "sessionExpired": "Your session has ended. Sign in to continue.",
+    "headline": "Administrative requests, from submission to decision",
+    "steps": {
+      "choose": "Choose a service and describe what you need",
+      "review": "The responsible department reviews your request",
+      "follow": "Follow each step and read the decision online"
+    }
+  },
+  "status": {
+    "DRAFT": "Draft",
+    "SUBMITTED": "Submitted",
+    "UNDER_REVIEW": "Under review",
+    "NEEDS_REVISION": "Needs revision",
+    "RESUBMITTED": "Resubmitted",
+    "APPROVED": "Approved",
+    "REJECTED": "Rejected",
+    "CANCELLED": "Cancelled"
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "welcome": "Welcome, {{name}}",
+    "subtitle": "Submit administrative requests and follow their progress.",
+    "total": "All requests",
+    "inProgress": "In progress",
+    "needsRevision": "Waiting for you",
+    "completed": "Completed",
+    "revisionNotice_one": "{{count}} request needs your correction before the review can continue.",
+    "revisionNotice_other": "{{count}} requests need your correction before the review can continue.",
+    "revisionAction": "Review corrections",
+    "recent": "Recent requests",
+    "allRequests": "All my requests",
+    "newRequest": "New request",
+    "popular": "Available services",
+    "allServices": "All services"
+  },
+  "services": {
+    "title": "Administrative services",
+    "subtitle": "Choose a service to see its details and submit a request.",
+    "searchLabel": "Search services",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "responsible": "Responsible department",
+    "details": "Service details",
+    "detailsOf": "Details: {{name}}",
+    "apply": "Submit a request",
+    "applyFor": "Submit a request: {{name}}",
+    "noDescription": "No description is available for this service.",
+    "empty": "No services are available at the moment.",
+    "noMatches": "No services match your search.",
+    "back": "All services",
+    "nextTitle": "What happens next",
+    "next": {
+      "submit": "You describe your request and submit it.",
+      "review": "A staff member of {{department}} reviews it and may ask for corrections.",
+      "decision": "You see the decision and the comments on the request page."
+    }
+  },
+  "requestForm": {
+    "title": "New request",
+    "subtitle": "The request will be sent to {{department}}.",
+    "subject": "Subject",
+    "subjectHint": "Summarize your request in one line.",
+    "description": "Description",
+    "descriptionHint": "Include the details the department needs to make a decision.",
+    "submit": "Submit request",
+    "submitting": "Submitting…",
+    "backToService": "Back to the service"
+  },
+  "requests": {
+    "title": "My requests",
+    "subtitle": "All requests you have submitted.",
+    "searchLabel": "Search by subject or service",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "empty": "You have not submitted any requests yet.",
+    "emptyAction": "Browse services",
+    "noMatches": "No requests match the selected filters.",
+    "number": "Request {{id}}",
+    "subject": "Subject",
+    "service": "Service",
+    "student": "Student",
+    "reviewer": "Reviewer",
+    "notAssigned": "Not assigned",
+    "submitted": "Submitted",
+    "updated": "Last updated",
+    "actions": "Actions",
+    "back": "My requests"
+  },
+  "requestDetails": {
+    "description": "Description",
+    "information": "Request information",
+    "department": "Department",
+    "history": "History",
+    "by": "{{name}}, {{date}}",
+    "submittedNotice": "Your request has been submitted to {{department}}.",
+    "resubmittedNotice": "Your corrected request has been sent back to the reviewer.",
+    "guidance": {
+      "DRAFT": "This request has not been submitted yet.",
+      "SUBMITTED": "Waiting for a staff member of {{department}} to start the review.",
+      "UNDER_REVIEW": "{{reviewer}} is reviewing your request.",
+      "NEEDS_REVISION": "The reviewer asked for corrections. Update the request below and send it again.",
+      "RESUBMITTED": "Your corrections were sent. Waiting for {{reviewer}} to continue the review.",
+      "APPROVED": "Your request has been approved.",
+      "REJECTED": "Your request has been rejected. The reason is in the history.",
+      "CANCELLED": "This request has been cancelled."
+    },
+    "resubmitTitle": "Correct and resubmit",
+    "reviewerComment": "Reviewer’s comment",
+    "resubmit": "Resubmit request",
+    "resubmitting": "Resubmitting…"
+  },
+  "history": {
+    "DRAFT": "Draft created",
+    "SUBMITTED": "Request submitted",
+    "UNDER_REVIEW": "Review started",
+    "reviewResumed": "Review resumed",
+    "NEEDS_REVISION": "Corrections requested",
+    "RESUBMITTED": "Corrected request submitted",
+    "APPROVED": "Request approved",
+    "REJECTED": "Request rejected",
+    "CANCELLED": "Request cancelled"
+  },
+  "staff": {
+    "title": "Department requests",
+    "subtitle": "Requests addressed to {{department}}.",
+    "noDepartment": "Your account is not assigned to a department. Contact an administrator.",
+    "views": "Request views",
+    "unassigned": "Unassigned",
+    "mine": "Assigned to me",
+    "all": "All requests",
+    "searchLabel": "Search by subject, service or student",
+    "empty": {
+      "unassigned": "There are no requests waiting for a reviewer.",
+      "mine": "You have not claimed any requests yet.",
+      "all": "The department has not received any requests yet."
+    },
+    "claim": "Claim",
+    "claimRequest": "Claim request: {{subject}}",
+    "claiming": "Claiming…",
+    "claimConflict": "Another staff member has already claimed this request. The list has been updated.",
+    "back": "Department requests"
+  },
+  "review": {
+    "title": "Review",
+    "claimHint": "Claim this request to become its reviewer. Other staff members will not be able to process it.",
+    "claim": "Claim request",
+    "claiming": "Claiming…",
+    "resumeHint": "The student has sent corrections. Resume the review to make a decision.",
+    "resume": "Resume review",
+    "resuming": "Resuming…",
+    "assignedToOther": "{{reviewer}} is reviewing this request. Only the assigned reviewer can make a decision.",
+    "waitingForStudent": "Waiting for the student to correct the request.",
+    "finalized": "A final decision has been made. This request can no longer be changed.",
+    "decision": "Decision",
+    "approve": "Approve",
+    "requestRevision": "Request revision",
+    "reject": "Reject",
+    "approveHint": "The decision is final.",
+    "requestRevisionHint": "The student will be able to correct the request and send it again.",
+    "rejectHint": "The decision is final. The student will see your comment.",
+    "comment": "Comment for the student",
+    "confirmApprove": "Approve request",
+    "confirmRequestRevision": "Send for revision",
+    "confirmReject": "Reject request",
+    "saving": "Saving…",
+    "claimed": "You are now the reviewer of this request.",
+    "resumed": "The review has been resumed.",
+    "approved": "The request has been approved.",
+    "revisionRequested": "The request has been returned to the student.",
+    "rejected": "The request has been rejected."
+  },
+  "admin": {
+    "title": "Overview",
+    "subtitle": "Read-only view of the services currently available to students.",
+    "activeServices": "Active services",
+    "departments": "Departments with active services",
+    "catalog": "Service catalog",
+    "service": "Service",
+    "description": "Description"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The address may be incorrect, or the page is no longer available.",
+    "action": "Go to the main page"
+  }
+}
