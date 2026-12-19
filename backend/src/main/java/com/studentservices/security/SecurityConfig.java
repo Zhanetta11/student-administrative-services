@@ -39,6 +39,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(Role.ADMIN.name())
                         .requestMatchers("/api/staff/**").hasRole(Role.STAFF.name())
+                        .requestMatchers("/api/requests/**").hasRole(Role.STUDENT.name())
                         .anyRequest().authenticated()
                 )
                 .csrf(csrf -> csrf.csrfTokenRepository(csrfTokenRepository))

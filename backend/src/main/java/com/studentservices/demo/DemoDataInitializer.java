@@ -54,6 +54,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         createUser("student1@demo.local", "Demo", "Student One", Role.STUDENT, null, studentPassword);
         createUser("student2@demo.local", "Demo", "Student Two", Role.STUDENT, null, studentPassword);
         createUser("registrar@demo.local", "Demo", "Registrar", Role.STAFF, registrar, staffPassword);
+        createUser("registrar2@demo.local", "Demo", "Registrar Two", Role.STAFF, registrar, staffPassword);
         createUser("academic@demo.local", "Demo", "Academic Officer", Role.STAFF, academicAffairs, staffPassword);
         createUser("admin@demo.local", "Demo", "Administrator", Role.ADMIN, null, adminPassword);
 

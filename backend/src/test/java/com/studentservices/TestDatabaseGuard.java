@@ -3,6 +3,7 @@ package com.studentservices;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 
 public class TestDatabaseGuard implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
@@ -12,6 +13,10 @@ public class TestDatabaseGuard implements ApplicationContextInitializer<Configur
     @Override
     public void initialize(ConfigurableApplicationContext context) {
         Environment environment = context.getEnvironment();
+        if (environment.acceptsProfiles(Profiles.of("demo"))) {
+            throw new IllegalStateException("Tests must not run with the demo profile");
+        }
+
         String dataSourceUrl = environment.getRequiredProperty("spring.datasource.url");
 
         requireTestDatabase(dataSourceUrl);
