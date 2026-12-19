@@ -1,6 +1,7 @@
 package com.studentservices.demo;
 
 import com.studentservices.department.DepartmentRepository;
+import com.studentservices.service.AdministrativeServiceRepository;
 import com.studentservices.user.User;
 import com.studentservices.user.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -23,22 +24,27 @@ class DemoDataInitializerTests {
     private DepartmentRepository departmentRepository;
 
     @Autowired
+    private AdministrativeServiceRepository administrativeServiceRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Test
-    void repeatedRunsDoNotDuplicateOrChangeUsers() {
+    void repeatedRunsDoNotDuplicateOrChangeData() {
         initializer("first-password").run(null);
         long users = userRepository.count();
 
         initializer("second-password").run(null);
 
         assertEquals(users, userRepository.count());
+        assertEquals(6, administrativeServiceRepository.count());
         User student = userRepository.findByEmail("student1@demo.local").orElseThrow();
         assertTrue(passwordEncoder.matches("first-password", student.getPasswordHash()));
     }
 
     private DemoDataInitializer initializer(String password) {
         return new DemoDataInitializer(
-                userRepository, departmentRepository, passwordEncoder, password, password, password);
+                userRepository, departmentRepository, administrativeServiceRepository,
+                passwordEncoder, password, password, password);
     }
 }

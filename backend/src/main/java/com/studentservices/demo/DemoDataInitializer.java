@@ -2,6 +2,8 @@ package com.studentservices.demo;
 
 import com.studentservices.department.Department;
 import com.studentservices.department.DepartmentRepository;
+import com.studentservices.service.AdministrativeService;
+import com.studentservices.service.AdministrativeServiceRepository;
 import com.studentservices.user.Role;
 import com.studentservices.user.User;
 import com.studentservices.user.UserRepository;
@@ -19,6 +21,7 @@ public class DemoDataInitializer implements ApplicationRunner {
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
+    private final AdministrativeServiceRepository administrativeServiceRepository;
     private final PasswordEncoder passwordEncoder;
     private final String studentPassword;
     private final String staffPassword;
@@ -27,6 +30,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     public DemoDataInitializer(
             UserRepository userRepository,
             DepartmentRepository departmentRepository,
+            AdministrativeServiceRepository administrativeServiceRepository,
             PasswordEncoder passwordEncoder,
             @Value("${app.demo.student-password}") String studentPassword,
             @Value("${app.demo.staff-password}") String staffPassword,
@@ -34,6 +38,7 @@ public class DemoDataInitializer implements ApplicationRunner {
     ) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
+        this.administrativeServiceRepository = administrativeServiceRepository;
         this.passwordEncoder = passwordEncoder;
         this.studentPassword = studentPassword;
         this.staffPassword = staffPassword;
@@ -51,6 +56,13 @@ public class DemoDataInitializer implements ApplicationRunner {
         createUser("registrar@demo.local", "Demo", "Registrar", Role.STAFF, registrar, staffPassword);
         createUser("academic@demo.local", "Demo", "Academic Officer", Role.STAFF, academicAffairs, staffPassword);
         createUser("admin@demo.local", "Demo", "Administrator", Role.ADMIN, null, adminPassword);
+
+        createService("Enrollment Certificate", "Official confirmation of current student status.", registrar);
+        createService("Academic Transcript Request", "Official record of completed courses and grades.", registrar);
+        createService("General Administrative Inquiry", "Questions not covered by other services.", registrar);
+        createService("Academic Leave Application", "Request for a temporary break from studies.", academicAffairs);
+        createService("Course Credit Transfer", "Recognition of credits earned in another program.", academicAffairs);
+        createService("Schedule Correction", "Correction of errors in an individual class schedule.", academicAffairs);
     }
 
     private Department findOrCreateDepartment(String name) {
@@ -59,6 +71,18 @@ public class DemoDataInitializer implements ApplicationRunner {
             department.setName(name);
             return departmentRepository.save(department);
         });
+    }
+
+    private void createService(String name, String description, Department department) {
+        if (administrativeServiceRepository.existsByName(name)) {
+            return;
+        }
+
+        AdministrativeService service = new AdministrativeService();
+        service.setName(name);
+        service.setDescription(description);
+        service.setDepartment(department);
+        administrativeServiceRepository.save(service);
     }
 
     private void createUser(
