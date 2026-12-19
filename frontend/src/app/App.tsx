@@ -14,6 +14,8 @@ import { RequestDetailsPage } from '../features/requests/RequestDetailsPage'
 import { StudentDashboardPage } from '../features/requests/StudentDashboardPage'
 import { ServiceDetailsPage } from '../features/services/ServiceDetailsPage'
 import { ServicesPage } from '../features/services/ServicesPage'
+import { StaffDashboardPage } from '../features/staff/StaffDashboardPage'
+import { StaffRequestPage } from '../features/staff/StaffRequestPage'
 import { AppLayout } from '../layouts/AppLayout'
 
 export function App() {
@@ -52,6 +54,10 @@ export function App() {
             <Route path="/services/:id/apply" element={<NewRequestPage />} />
             <Route path="/requests" element={<MyRequestsPage />} />
             <Route path="/requests/:id" element={<RequestDetailsPage />} />
+          </Route>
+          <Route element={<ProtectedRoute role="STAFF" />}>
+            <Route path="/staff" element={<StaffDashboardPage />} />
+            <Route path="/staff/requests/:id" element={<StaffRequestPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
