@@ -14,6 +14,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import type { RequestDetails } from '../../types/api'
 import { useCurrentUser } from '../auth/AuthContext'
 import { RequestOverview } from '../requests/RequestOverview'
+import { RequestProgress } from '../requests/RequestProgress'
 import { DecisionForm, type Decision } from './DecisionForm'
 import { getReviewState } from './reviewActions'
 
@@ -80,6 +81,7 @@ export function StaffRequestPage() {
             }
             back={{ to: '/staff', label: t('staff.back') }}
           />
+          <RequestProgress status={data.status} />
           <RequestOverview request={data} showStudent>
             {notice && <Alert tone={notice.tone}>{notice.message}</Alert>}
             <ReviewPanel request={data} submitting={submitting} onAction={(action, comment) => void handleAction(action, comment)} />

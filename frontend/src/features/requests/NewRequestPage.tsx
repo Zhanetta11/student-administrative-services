@@ -6,7 +6,9 @@ import { useApi } from '../../api/useApi'
 import { AsyncContent } from '../../components/AsyncContent'
 import { buttonStyles } from '../../components/Button'
 import { PageHeader } from '../../components/PageHeader'
+import { Panel } from '../../components/Panel'
 import type { RequestContent } from '../../types/api'
+import { NextSteps } from '../services/NextSteps'
 import { RequestForm } from './RequestForm'
 
 export function NewRequestPage() {
@@ -35,17 +37,20 @@ export function NewRequestPage() {
             }
             back={{ to: `/services/${serviceId}`, label: t('requestForm.backToService') }}
           />
-          <div className="max-w-3xl rounded-lg border border-neutral-200 bg-white p-6">
-            <RequestForm
-              submitLabel={t('requestForm.submit')}
-              submittingLabel={t('requestForm.submitting')}
-              onSubmit={(content) => submit(serviceId, content)}
-              secondaryAction={
-                <Link to={`/services/${serviceId}`} className={buttonStyles('secondary')}>
-                  {t('common.cancel')}
-                </Link>
-              }
-            />
+          <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+            <Panel title={t('requestForm.title')}>
+              <RequestForm
+                submitLabel={t('requestForm.submit')}
+                submittingLabel={t('requestForm.submitting')}
+                onSubmit={(content) => submit(serviceId, content)}
+                secondaryAction={
+                  <Link to={`/services/${serviceId}`} className={buttonStyles('secondary')}>
+                    {t('common.cancel')}
+                  </Link>
+                }
+              />
+            </Panel>
+            <NextSteps department={department.name} />
           </div>
         </>
       )}

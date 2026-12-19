@@ -1,3 +1,4 @@
+import { Check, SquarePen, X } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/Button'
@@ -7,9 +8,9 @@ const MIN_COMMENT = 10
 const MAX_COMMENT = 2000
 
 const DECISIONS = [
-  { value: 'approve', confirmLabel: 'review.confirmApprove', hint: 'review.approveHint' },
-  { value: 'requestRevision', confirmLabel: 'review.confirmRequestRevision', hint: 'review.requestRevisionHint' },
-  { value: 'reject', confirmLabel: 'review.confirmReject', hint: 'review.rejectHint' },
+  { value: 'approve', icon: Check, confirmLabel: 'review.confirmApprove', hint: 'review.approveHint' },
+  { value: 'requestRevision', icon: SquarePen, confirmLabel: 'review.confirmRequestRevision', hint: 'review.requestRevisionHint' },
+  { value: 'reject', icon: X, confirmLabel: 'review.confirmReject', hint: 'review.rejectHint' },
 ] as const
 
 export type Decision = (typeof DECISIONS)[number]['value']
@@ -43,11 +44,11 @@ export function DecisionForm({ submitting, onDecide }: DecisionFormProps) {
     <form noValidate onSubmit={handleSubmit} className="space-y-6">
       <fieldset>
         <legend className="mb-2 font-semibold text-neutral-900">{t('review.decision')}</legend>
-        <div className="grid gap-2 sm:grid-cols-3">
-          {DECISIONS.map(({ value }) => (
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          {DECISIONS.map(({ value, icon: Icon }) => (
             <label
               key={value}
-              className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-md border border-neutral-300 px-3 font-semibold transition-colors hover:border-navy-300 has-checked:border-navy-700 has-checked:bg-navy-50"
+              className="flex min-h-11 flex-auto cursor-pointer items-center gap-2.5 rounded-md border border-neutral-300 px-3 font-semibold transition-colors hover:border-neutral-400 has-checked:border-brand-700 has-checked:bg-brand-50 has-checked:text-brand-800 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-brand-700"
             >
               <input
                 type="radio"
@@ -58,9 +59,10 @@ export function DecisionForm({ submitting, onDecide }: DecisionFormProps) {
                   setDecision(value)
                   setValidated(false)
                 }}
-                className="size-4 accent-navy-700"
+                className="size-4 shrink-0 accent-brand-700"
               />
-              {t(`review.${value}`)}
+              <span className="flex-1 whitespace-nowrap">{t(`review.${value}`)}</span>
+              <Icon aria-hidden="true" className="size-4.5 shrink-0" />
             </label>
           ))}
         </div>

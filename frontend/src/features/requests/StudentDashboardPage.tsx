@@ -1,12 +1,13 @@
+import { ChevronRight, Plus, SquarePen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { servicesApi, studentRequestsApi } from '../../api/endpoints'
 import { useApi } from '../../api/useApi'
-import { Alert } from '../../components/Alert'
 import { AsyncContent } from '../../components/AsyncContent'
 import { buttonStyles } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { PageHeader } from '../../components/PageHeader'
+import { SectionHeader } from '../../components/SectionHeader'
 import { StatList } from '../../components/StatList'
 import type { RequestSummary } from '../../types/api'
 import { useCurrentUser } from '../auth/AuthContext'
@@ -30,25 +31,36 @@ export function StudentDashboardPage() {
         subtitle={t('dashboard.subtitle')}
         action={
           <Link to="/services" className={buttonStyles()}>
+            <Plus aria-hidden="true" />
             {t('dashboard.newRequest')}
           </Link>
         }
       />
       <AsyncContent state={requests}>{(data) => <RequestsSummary requests={data} />}</AsyncContent>
 
-      <section aria-labelledby="available-services" className="mt-12">
-        <SectionHeading id="available-services" title={t('dashboard.popular')} to="/services" linkLabel={t('dashboard.allServices')} />
+      <section aria-labelledby="available-services" className="mt-10">
+        <SectionHeader
+          id="available-services"
+          title={t('dashboard.popular')}
+          link={{ to: '/services', label: t('dashboard.allServices') }}
+        />
         <AsyncContent state={services}>
           {(data) =>
             data.length === 0 ? (
               <EmptyState message={t('services.empty')} />
             ) : (
-              <ul className="grid gap-x-8 sm:grid-cols-2">
+              <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {data.map((service) => (
-                  <li key={service.id} className="border-t border-neutral-300">
-                    <Link to={`/services/${service.id}`} className="group block py-3.5">
-                      <span className="font-semibold text-navy-800 group-hover:underline">{service.name}</span>
-                      <span className="block text-neutral-600">{service.department.name}</span>
+                  <li key={service.id}>
+                    <Link
+                      to={`/services/${service.id}`}
+                      className="flex h-full items-center justify-between gap-3 rounded-lg border border-neutral-200 bg-white px-5 py-4 transition-colors hover:border-brand-700"
+                    >
+                      <span>
+                        <span className="block font-semibold text-brand-700">{service.name}</span>
+                        <span className="block text-sm text-neutral-600">{service.department.name}</span>
+                      </span>
+                      <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-neutral-500" />
                     </Link>
                   </li>
                 ))}
@@ -64,32 +76,28 @@ export function StudentDashboardPage() {
 function RequestsSummary({ requests }: { requests: RequestSummary[] }) {
   const { t } = useTranslation()
   const awaitingRevision = requests.filter((request) => request.status === 'NEEDS_REVISION')
-  const revisionPath = awaitingRevision.length === 1 ? `/requests/${awaitingRevision[0].id}` : '/requests'
 
   return (
     <>
-      {awaitingRevision.length > 0 && (
-        <div className="mb-6">
-          <Alert tone="warning">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p>{t('dashboard.revisionNotice', { count: awaitingRevision.length })}</p>
-              <Link to={revisionPath} className="font-semibold underline">
-                {t('dashboard.revisionAction')}
-              </Link>
-            </div>
-          </Alert>
-        </div>
-      )}
+      {awaitingRevision.length > 0 && <RevisionTasks requests={awaitingRevision} />}
       <StatList
         stats={[
           { label: t('dashboard.total'), value: requests.length },
           { label: t('dashboard.inProgress'), value: countByStatus(requests, IN_PROGRESS) },
-          { label: t('dashboard.needsRevision'), value: awaitingRevision.length },
+          {
+            label: t('dashboard.needsRevision'),
+            value: awaitingRevision.length,
+            needsAttention: awaitingRevision.length > 0,
+          },
           { label: t('dashboard.completed'), value: countByStatus(requests, COMPLETED) },
         ]}
       />
       <section aria-labelledby="recent-requests" className="mt-10">
-        <SectionHeading id="recent-requests" title={t('dashboard.recent')} to="/requests" linkLabel={t('dashboard.allRequests')} />
+        <SectionHeader
+          id="recent-requests"
+          title={t('dashboard.recent')}
+          link={{ to: '/requests', label: t('dashboard.allRequests') }}
+        />
         {requests.length === 0 ? (
           <NoRequests />
         ) : (
@@ -100,15 +108,35 @@ function RequestsSummary({ requests }: { requests: RequestSummary[] }) {
   )
 }
 
-function SectionHeading({ id, title, to, linkLabel }: { id: string; title: string; to: string; linkLabel: string }) {
+function RevisionTasks({ requests }: { requests: RequestSummary[] }) {
+  const { t } = useTranslation()
+
   return (
-    <div className="mb-4 flex flex-wrap items-baseline justify-between gap-3">
-      <h2 id={id} className="text-2xl font-semibold">
-        {title}
+    <section
+      aria-labelledby="revision-tasks"
+      className="mb-6 rounded-lg border border-attention-200 bg-attention-50 px-5 py-4 text-attention-900"
+    >
+      <h2 id="revision-tasks" className="flex items-start gap-3 font-sans text-base font-semibold tracking-normal text-attention-900">
+        <SquarePen aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-attention-600" />
+        {t('dashboard.revisionNotice', { count: requests.length })}
       </h2>
-      <Link to={to} className="font-semibold text-navy-700 hover:underline">
-        {linkLabel}
-      </Link>
-    </div>
+      <ul className="mt-3 divide-y divide-attention-200 sm:pl-8">
+        {requests.map((request) => (
+          <li key={request.id} className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+            <div className="min-w-0">
+              <p className="font-semibold wrap-anywhere">{request.subject}</p>
+              <p className="text-sm">{request.serviceName}</p>
+            </div>
+            <Link
+              to={`/requests/${request.id}`}
+              aria-label={t('dashboard.revisionActionFor', { subject: request.subject })}
+              className={buttonStyles('secondary')}
+            >
+              {t('dashboard.revisionAction')}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

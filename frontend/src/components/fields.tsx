@@ -53,15 +53,15 @@ export function TextField({ label, error, hint, trailing, ...props }: TextFieldP
 
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
-      <div className="flex gap-2">
+      <div className="relative">
         <input
           id={id}
-          className={CONTROL}
+          className={`${CONTROL} ${trailing ? 'pr-12' : ''}`}
           aria-invalid={Boolean(error)}
           aria-describedby={describedBy(id, error, hint)}
           {...props}
         />
-        {trailing}
+        {trailing && <div className="absolute inset-y-0 right-0 flex items-center pr-1">{trailing}</div>}
       </div>
     </FieldFrame>
   )

@@ -25,8 +25,6 @@
     "retry": "Try again",
     "refresh": "Refresh",
     "cancel": "Cancel",
-    "view": "View",
-    "viewRequest": "View request: {{subject}}",
     "optional": "optional",
     "characters": "{{count}} of {{max}} characters"
   },
@@ -59,9 +57,18 @@
     "sessionExpired": "Your session has ended. Sign in to continue.",
     "headline": "Administrative requests, from submission to decision",
     "steps": {
-      "choose": "Choose a service and describe what you need",
-      "review": "The responsible department reviews your request",
-      "follow": "Follow each step and read the decision online"
+      "submit": {
+        "title": "Submit",
+        "description": "Choose a service and describe what you need."
+      },
+      "review": {
+        "title": "Review",
+        "description": "The responsible department reviews your request."
+      },
+      "decision": {
+        "title": "Decision",
+        "description": "Follow each step and read the decision online."
+      }
     }
   },
   "status": {
@@ -85,6 +92,7 @@
     "revisionNotice_one": "{{count}} request needs your correction before the review can continue.",
     "revisionNotice_other": "{{count}} requests need your correction before the review can continue.",
     "revisionAction": "Review corrections",
+    "revisionActionFor": "Review corrections: {{subject}}",
     "recent": "Recent requests",
     "allRequests": "All my requests",
     "newRequest": "New request",
@@ -167,6 +175,14 @@
     "resubmit": "Resubmit request",
     "resubmitting": "Resubmitting…"
   },
+  "progress": {
+    "label": "Request progress",
+    "submission": "Submission",
+    "review": "Review",
+    "decision": "Decision",
+    "completed": "Completed",
+    "upcoming": "Not started"
+  },
   "history": {
     "DRAFT": "Draft created",
     "SUBMITTED": "Request submitted",
@@ -184,14 +200,21 @@
     "noDepartment": "Your account is not assigned to a department. Contact an administrator.",
     "views": "Request views",
     "unassigned": "Unassigned",
+    "decision": "Needs your decision",
+    "waiting": "Waiting for student",
     "mine": "Assigned to me",
     "all": "All requests",
     "searchLabel": "Search by subject, service or student",
     "empty": {
       "unassigned": "There are no requests waiting for a reviewer.",
+      "decision": "No requests are waiting for your decision.",
+      "waiting": "No requests are waiting for a student.",
       "mine": "You have not claimed any requests yet.",
       "all": "The department has not received any requests yet."
     },
+    "waitingToday": "Waiting less than a day",
+    "waitingDays_one": "Waiting {{count}} day",
+    "waitingDays_other": "Waiting {{count}} days",
     "claim": "Claim",
     "claimRequest": "Claim request: {{subject}}",
     "claiming": "Claiming…",
@@ -233,8 +256,8 @@
     "activeServices": "Active services",
     "departments": "Departments with active services",
     "catalog": "Service catalog",
-    "service": "Service",
-    "description": "Description"
+    "serviceCount_one": "{{count}} active service",
+    "serviceCount_other": "{{count}} active services"
   },
   "notFound": {
     "title": "Page not found",

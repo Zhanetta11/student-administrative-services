@@ -1,14 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
 import { servicesApi } from '../../api/endpoints'
 import { useApi } from '../../api/useApi'
 import { AsyncContent } from '../../components/AsyncContent'
-import { buttonStyles } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
 import { SearchField, SelectField } from '../../components/fields'
 import { PageHeader } from '../../components/PageHeader'
 import type { AdministrativeService } from '../../types/api'
+import { ServiceCard } from './ServiceCard'
 
 export function ServicesPage() {
   const { t } = useTranslation()
@@ -53,28 +52,10 @@ function Catalog({ services }: { services: AdministrativeService[] }) {
       {matches.length === 0 ? (
         <EmptyState message={t('services.noMatches')} />
       ) : (
-        <ul className="grid gap-5 md:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2 2xl:grid-cols-3">
           {matches.map((service) => (
-            <li key={service.id} className="flex flex-col rounded-lg border border-neutral-200 bg-white p-6">
-              <h2 className="text-xl font-semibold">{service.name}</h2>
-              <p className="mt-1 text-neutral-600">{service.department.name}</p>
-              <p className="mt-4 mb-6">{service.description ?? t('services.noDescription')}</p>
-              <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2">
-                <Link
-                  to={`/services/${service.id}/apply`}
-                  aria-label={t('services.applyFor', { name: service.name })}
-                  className={buttonStyles()}
-                >
-                  {t('services.apply')}
-                </Link>
-                <Link
-                  to={`/services/${service.id}`}
-                  aria-label={t('services.detailsOf', { name: service.name })}
-                  className="py-2 font-semibold text-navy-700 hover:underline"
-                >
-                  {t('services.details')}
-                </Link>
-              </div>
+            <li key={service.id}>
+              <ServiceCard service={service} />
             </li>
           ))}
         </ul>

@@ -1,3 +1,4 @@
+import { Eye, EyeOff, FileCheck, FilePen, FileSearch } from 'lucide-react'
 import { useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Navigate, useLocation } from 'react-router'
@@ -11,6 +12,12 @@ import { useAuth } from './AuthContext'
 import { HOME_PATHS } from './ProtectedRoute'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+$/
+
+const STEPS = [
+  { name: 'submit', icon: FilePen },
+  { name: 'review', icon: FileSearch },
+  { name: 'decision', icon: FileCheck },
+] as const
 
 export function LoginPage() {
   const { t } = useTranslation()
@@ -52,30 +59,45 @@ export function LoginPage() {
     }
   }
 
+  const passwordToggleLabel = passwordVisible ? t('login.hidePassword') : t('login.showPassword')
+  const PasswordIcon = passwordVisible ? EyeOff : Eye
+
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+    <div className="grid min-h-dvh grid-rows-[auto_1fr] bg-white lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:grid-rows-1">
       <title>{`${t('login.title')} | ${t('app.name')}`}</title>
-      <div className="flex flex-col justify-between gap-12 bg-navy-900 px-6 py-8 text-white sm:px-12 lg:py-12">
+      <div className="flex flex-col bg-navy-900 px-6 py-5 text-white sm:px-10 lg:px-14 lg:py-12">
         <div className="flex items-center gap-3">
           <BrandMark className="size-9 shrink-0" />
-          <span className="font-serif text-xl font-semibold">{t('app.name')}</span>
+          <span className="font-serif text-lg leading-tight font-semibold sm:text-xl">{t('app.name')}</span>
         </div>
-        <div className="hidden max-w-md lg:block">
-          <p className="font-serif text-4xl leading-tight font-semibold text-balance">{t('login.headline')}</p>
-          <ol className="mt-10 space-y-6 border-l border-navy-600 pl-6 text-lg text-navy-100">
-            <li>{t('login.steps.choose')}</li>
-            <li>{t('login.steps.review')}</li>
-            <li>{t('login.steps.follow')}</li>
+        <div className="my-auto hidden max-w-md py-10 lg:block">
+          <p className="font-serif text-4xl leading-tight font-semibold tracking-tight text-balance">
+            {t('login.headline')}
+          </p>
+          <ol className="mt-12">
+            {STEPS.map(({ name, icon: Icon }) => (
+              <li
+                key={name}
+                className="relative flex gap-5 pb-9 last:pb-0 not-last:before:absolute not-last:before:top-11 not-last:before:bottom-0 not-last:before:left-5.5 not-last:before:w-px not-last:before:bg-navy-600"
+              >
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-navy-600 bg-navy-800">
+                  <Icon aria-hidden="true" className="size-5 text-navy-100" />
+                </span>
+                <div>
+                  <p className="text-lg font-semibold">{t(`login.steps.${name}.title`)}</p>
+                  <p className="text-navy-200">{t(`login.steps.${name}.description`)}</p>
+                </div>
+              </li>
+            ))}
           </ol>
         </div>
-        <div className="hidden lg:block" />
       </div>
 
-      <main className="flex justify-center bg-white px-6 py-12 sm:px-12 lg:items-center">
+      <main className="flex justify-center px-6 py-10 sm:items-center sm:px-10">
         <form noValidate onSubmit={handleSubmit} className="w-full max-w-sm space-y-6">
           <div>
             <h1 className="text-3xl font-semibold">{t('login.title')}</h1>
-            <p className="mt-2 text-lg text-neutral-600">{t('login.subtitle')}</p>
+            <p className="mt-1.5 text-neutral-600">{t('login.subtitle')}</p>
           </div>
           {failure && <Alert tone="error">{failure}</Alert>}
           {!failure && signOutReason === 'expired' && <Alert tone="info">{t('login.sessionExpired')}</Alert>}
@@ -99,12 +121,18 @@ export function LoginPage() {
             onChange={(event) => setPassword(event.target.value)}
             error={validated ? passwordError : undefined}
             trailing={
-              <Button variant="secondary" className="shrink-0" onClick={() => setPasswordVisible(!passwordVisible)}>
-                {passwordVisible ? t('login.hidePassword') : t('login.showPassword')}
-              </Button>
+              <button
+                type="button"
+                aria-label={passwordToggleLabel}
+                title={passwordToggleLabel}
+                onClick={() => setPasswordVisible(!passwordVisible)}
+                className="flex size-9 items-center justify-center rounded text-neutral-600 transition-colors hover:bg-neutral-100 hover:text-navy-800"
+              >
+                <PasswordIcon aria-hidden="true" className="size-5" />
+              </button>
             }
           />
-          <Button type="submit" className="w-full" disabled={submitting}>
+          <Button type="submit" className="min-h-11 w-full" disabled={submitting}>
             {submitting ? t('login.submitting') : t('login.submit')}
           </Button>
         </form>

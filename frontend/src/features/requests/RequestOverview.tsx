@@ -33,7 +33,7 @@ export function RequestOverview({ request, showStudent = false, children }: Requ
             <InformationItem label={t('requests.student')}>
               {request.studentName}
               <br />
-              <a href={`mailto:${request.studentEmail}`} className="text-navy-700 underline">
+              <a href={`mailto:${request.studentEmail}`} className="text-brand-700 underline hover:text-brand-800">
                 {request.studentEmail}
               </a>
             </InformationItem>
@@ -52,7 +52,7 @@ export function RequestOverview({ request, showStudent = false, children }: Requ
 function InformationItem({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-neutral-600">{label}</dt>
+      <dt className="text-sm text-neutral-600">{label}</dt>
       <dd className="font-semibold text-neutral-900 wrap-anywhere">{children}</dd>
     </div>
   )

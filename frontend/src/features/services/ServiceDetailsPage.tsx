@@ -6,7 +6,7 @@ import { useApi } from '../../api/useApi'
 import { AsyncContent } from '../../components/AsyncContent'
 import { buttonStyles } from '../../components/Button'
 import { PageHeader } from '../../components/PageHeader'
-import { Panel } from '../../components/Panel'
+import { NextSteps } from './NextSteps'
 
 export function ServiceDetailsPage() {
   const { t } = useTranslation()
@@ -22,21 +22,15 @@ export function ServiceDetailsPage() {
             subtitle={description ?? t('services.noDescription')}
             back={{ to: '/services', label: t('services.back') }}
           />
-          <div className="max-w-3xl space-y-6">
-            <p>
-              <span className="block text-neutral-600">{t('services.responsible')}</span>
-              <span className="text-lg font-semibold text-neutral-900">{department.name}</span>
-            </p>
-            <Panel title={t('services.nextTitle')}>
-              <ol className="list-decimal space-y-2 pl-5 marker:font-semibold marker:text-navy-700">
-                <li>{t('services.next.submit')}</li>
-                <li>{t('services.next.review', { department: department.name })}</li>
-                <li>{t('services.next.decision')}</li>
-              </ol>
-            </Panel>
-            <Link to={`/services/${serviceId}/apply`} className={buttonStyles()}>
-              {t('services.apply')}
-            </Link>
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <NextSteps department={department.name} />
+            <div className="rounded-lg border border-neutral-200 bg-white p-5 max-lg:order-first sm:p-6">
+              <p className="text-sm text-neutral-600">{t('services.responsible')}</p>
+              <p className="font-semibold text-neutral-900">{department.name}</p>
+              <Link to={`/services/${serviceId}/apply`} className={`${buttonStyles()} mt-5 w-full`}>
+                {t('services.apply')}
+              </Link>
+            </div>
           </div>
         </>
       )}

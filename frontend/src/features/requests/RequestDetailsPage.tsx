@@ -12,6 +12,7 @@ import { StatusBadge } from '../../components/StatusBadge'
 import type { RequestContent, RequestDetails } from '../../types/api'
 import { RequestForm } from './RequestForm'
 import { RequestOverview } from './RequestOverview'
+import { RequestProgress } from './RequestProgress'
 
 type Notice = 'submitted' | 'resubmitted' | 'conflict'
 
@@ -54,6 +55,7 @@ export function RequestDetailsPage() {
             }
             back={{ to: '/requests', label: t('requests.back') }}
           />
+          <RequestProgress status={data.status} />
           <RequestOverview request={data}>
             <StudentNotice notice={notice} request={data} />
             {data.status === 'NEEDS_REVISION' && (
@@ -97,7 +99,7 @@ function ResubmitPanel({ request, onSubmit }: ResubmitPanelProps) {
       {comment && (
         <div className="mb-6">
           <p className="mb-1 font-semibold text-neutral-900">{t('requestDetails.reviewerComment')}</p>
-          <blockquote className="rounded-md bg-orange-50 px-4 py-3 whitespace-pre-line wrap-anywhere">{comment}</blockquote>
+          <blockquote className="rounded-md border border-attention-200 bg-attention-50 px-4 py-3 text-attention-900 whitespace-pre-line wrap-anywhere">{comment}</blockquote>
         </div>
       )}
       <RequestForm

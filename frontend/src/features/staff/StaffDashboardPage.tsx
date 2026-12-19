@@ -1,3 +1,4 @@
+import { RotateCw } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router'
@@ -16,16 +17,7 @@ import { filterRequests } from '../requests/filters'
 import { RequestFilters } from '../requests/RequestFilters'
 import { RequestTable } from '../requests/RequestTable'
 import { getReviewState } from './reviewActions'
-
-const VIEWS = ['unassigned', 'mine', 'all'] as const
-type View = (typeof VIEWS)[number]
-
-function requestsInView(requests: RequestSummary[], view: View, userId: number) {
-  if (view === 'all') return requests
-  return requests.filter((request) =>
-    view === 'mine' ? request.reviewerId === userId : getReviewState(request, userId) === 'claimable',
-  )
-}
+import { daysAwaitingStaff, requestsInView, VIEWS, type View } from './workload'
 
 export function StaffDashboardPage() {
   const { t } = useTranslation()
@@ -61,6 +53,12 @@ function DepartmentRequests({ user, departmentName }: { user: CurrentUser; depar
     setSearchParams({ view: nextView, ...(nextStatus && { status: nextStatus }) }, { replace: true })
   }
 
+  function waitingTime(request: RequestSummary) {
+    const days = daysAwaitingStaff(request)
+    if (days === null) return null
+    return days === 0 ? t('staff.waitingToday') : t('staff.waitingDays', { count: days })
+  }
+
   async function claim(id: number) {
     setClaimingId(id)
     setFailure(null)
@@ -83,6 +81,7 @@ function DepartmentRequests({ user, departmentName }: { user: CurrentUser; depar
         subtitle={t('staff.subtitle', { department: departmentName })}
         action={
           <Button variant="secondary" disabled={requests.loading} onClick={() => void requests.reload()}>
+            <RotateCw aria-hidden="true" />
             {t('common.refresh')}
           </Button>
         }
@@ -98,17 +97,23 @@ function DepartmentRequests({ user, departmentName }: { user: CurrentUser; depar
           const matches = filterRequests(inView, query, status)
           return (
             <>
-              <div role="group" aria-label={t('staff.views')} className="mb-6 flex flex-wrap gap-2">
+              <div
+                role="group"
+                aria-label={t('staff.views')}
+                className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5"
+              >
                 {VIEWS.map((value) => (
                   <button
                     key={value}
                     type="button"
                     aria-pressed={value === view}
                     onClick={() => updateParams(value, '')}
-                    className="min-h-10 rounded-md border border-neutral-300 bg-white px-4 font-semibold text-neutral-700 transition-colors hover:border-navy-300 aria-pressed:border-navy-800 aria-pressed:bg-navy-800 aria-pressed:text-white"
+                    className="flex flex-col justify-between rounded-lg border border-neutral-200 bg-white px-4 py-3 text-left text-neutral-700 transition-colors hover:border-neutral-400 aria-pressed:border-brand-700 aria-pressed:bg-brand-50 aria-pressed:text-brand-800"
                   >
-                    {t(`staff.${value}`)}
-                    <span className="ml-2 tabular-nums opacity-80">{requestsInView(data, value, user.id).length}</span>
+                    <span className="font-semibold">{t(`staff.${value}`)}</span>
+                    <span className="mt-1 font-serif text-2xl font-semibold tabular-nums">
+                      {requestsInView(data, value, user.id).length}
+                    </span>
                   </button>
                 ))}
               </div>
@@ -130,6 +135,7 @@ function DepartmentRequests({ user, departmentName }: { user: CurrentUser; depar
                       requests={matches}
                       basePath="/staff/requests"
                       staffView
+                      renderWaitingTime={waitingTime}
                       renderAction={(request) =>
                         getReviewState(request, user.id) === 'claimable' && (
                           <Button
