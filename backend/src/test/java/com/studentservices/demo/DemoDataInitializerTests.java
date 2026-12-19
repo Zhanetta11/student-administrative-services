@@ -42,6 +42,18 @@ class DemoDataInitializerTests {
         assertTrue(passwordEncoder.matches("first-password", student.getPasswordHash()));
     }
 
+    @Test
+    void renamedRecordsAreNotCreatedAgain() {
+        initializer("password").run(null);
+        departmentRepository.findByName("Registrar's Office").orElseThrow().setName("Student Records Office");
+        administrativeServiceRepository.findByActiveTrueOrderByNameAsc().getFirst().setName("Renamed Service");
+
+        initializer("password").run(null);
+
+        assertEquals(2, departmentRepository.count());
+        assertEquals(6, administrativeServiceRepository.count());
+    }
+
     private DemoDataInitializer initializer(String password) {
         return new DemoDataInitializer(
                 userRepository, departmentRepository, administrativeServiceRepository,

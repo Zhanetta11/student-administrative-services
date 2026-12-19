@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Profile("demo")
 public class DemoDataInitializer implements ApplicationRunner {
 
+    private static final String ADMIN_EMAIL = "admin@demo.local";
+
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final AdministrativeServiceRepository administrativeServiceRepository;
@@ -48,6 +50,10 @@ public class DemoDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        if (userRepository.existsByEmail(ADMIN_EMAIL)) {
+            return;
+        }
+
         Department registrar = findOrCreateDepartment("Registrar's Office");
         Department academicAffairs = findOrCreateDepartment("Academic Affairs Office");
 
@@ -56,7 +62,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         createUser("registrar@demo.local", "Demo", "Registrar", Role.STAFF, registrar, staffPassword);
         createUser("registrar2@demo.local", "Demo", "Registrar Two", Role.STAFF, registrar, staffPassword);
         createUser("academic@demo.local", "Demo", "Academic Officer", Role.STAFF, academicAffairs, staffPassword);
-        createUser("admin@demo.local", "Demo", "Administrator", Role.ADMIN, null, adminPassword);
+        createUser(ADMIN_EMAIL, "Demo", "Administrator", Role.ADMIN, null, adminPassword);
 
         createService("Enrollment Certificate", "Official confirmation of current student status.", registrar);
         createService("Academic Transcript Request", "Official record of completed courses and grades.", registrar);
