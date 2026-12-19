@@ -6,6 +6,8 @@ import { Loading } from '../components/AsyncContent'
 import { Button, buttonStyles } from '../components/Button'
 import { PageHeader } from '../components/PageHeader'
 import { AdminOverviewPage } from '../features/admin/AdminOverviewPage'
+import { EditDepartmentPage, NewDepartmentPage } from '../features/admin/DepartmentEditorPage'
+import { DepartmentsPage } from '../features/admin/DepartmentsPage'
 import { useAuth, useCurrentUser } from '../features/auth/AuthContext'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HOME_PATHS, ProtectedRoute } from '../features/auth/ProtectedRoute'
@@ -62,6 +64,9 @@ export function App() {
           </Route>
           <Route element={<ProtectedRoute role="ADMIN" />}>
             <Route path="/admin" element={<AdminOverviewPage />} />
+            <Route path="/admin/departments" element={<DepartmentsPage />} />
+            <Route path="/admin/departments/new" element={<NewDepartmentPage />} />
+            <Route path="/admin/departments/:id" element={<EditDepartmentPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>

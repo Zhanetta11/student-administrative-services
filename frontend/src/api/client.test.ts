@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, get, NETWORK_ERROR, post, setUnauthorizedHandler } from './client'
+import { ApiError, get, NETWORK_ERROR, post, put, setUnauthorizedHandler } from './client'
 
 const fetchMock = vi.fn<typeof fetch>()
 const onUnauthorized = vi.fn()
@@ -33,6 +33,21 @@ describe('API client', () => {
     expect(firstPost?.headers).toMatchObject({ 'X-CSRF-TOKEN': 'first' })
     expect(firstPost?.body).toBe('{"subject":"Subject"}')
     expect(secondPost?.headers).toMatchObject({ 'X-CSRF-TOKEN': 'second' })
+  })
+
+  it('sends PUT requests with a CSRF token', async () => {
+    respondWithToken('token')
+    respond(200, { id: 1, name: 'Finance' })
+
+    await expect(put('/admin/departments/1', { name: 'Finance' })).resolves.toEqual({ id: 1, name: 'Finance' })
+
+    const [url, init] = fetchMock.mock.calls[1]
+    expect(url).toBe('/api/admin/departments/1')
+    expect(init).toMatchObject({
+      method: 'PUT',
+      headers: { 'X-CSRF-TOKEN': 'token' },
+      body: '{"name":"Finance"}',
+    })
   })
 
   it('reports the status and invalid fields of a failed request', async () => {

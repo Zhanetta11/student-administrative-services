@@ -29,11 +29,19 @@ export function get<T>(path: string): Promise<T> {
   return send<T>(path, { method: 'GET' })
 }
 
+export function post<T>(path: string, body?: unknown): Promise<T> {
+  return sendWithCsrf<T>('POST', path, body)
+}
+
+export function put<T>(path: string, body: unknown): Promise<T> {
+  return sendWithCsrf<T>('PUT', path, body)
+}
+
 // The backend replaces the CSRF token on login, logout and session expiry, so it is never cached.
-export async function post<T>(path: string, body?: unknown): Promise<T> {
+async function sendWithCsrf<T>(method: 'POST' | 'PUT', path: string, body?: unknown): Promise<T> {
   const csrf = await get<CsrfToken>('/auth/csrf')
   return send<T>(path, {
-    method: 'POST',
+    method,
     headers: { 'Content-Type': 'application/json', [csrf.headerName]: csrf.token },
     body: body === undefined ? undefined : JSON.stringify(body),
   })

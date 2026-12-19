@@ -36,6 +36,7 @@ export function Sidebar({ signingOut, onSignOut, onNavigate }: SidebarProps) {
             <li key={to}>
               <NavLink
                 to={to}
+                end={to === '/admin'}
                 onClick={onNavigate}
                 className={`${ITEM} aria-[current=page]:bg-navy-700 aria-[current=page]:text-white`}
               >

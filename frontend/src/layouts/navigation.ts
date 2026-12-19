@@ -1,4 +1,4 @@
-import { Files, Inbox, Landmark, LayoutDashboard } from 'lucide-react'
+import { Building2, Files, Inbox, Landmark, LayoutDashboard } from 'lucide-react'
 
 export const NAVIGATION = {
   STUDENT: [
@@ -7,5 +7,8 @@ export const NAVIGATION = {
     { to: '/requests', label: 'nav.myRequests', icon: Files },
   ],
   STAFF: [{ to: '/staff', label: 'nav.queue', icon: Inbox }],
-  ADMIN: [{ to: '/admin', label: 'nav.overview', icon: LayoutDashboard }],
+  ADMIN: [
+    { to: '/admin', label: 'nav.overview', icon: LayoutDashboard },
+    { to: '/admin/departments', label: 'nav.departments', icon: Building2 },
+  ],
 } as const

@@ -33,6 +33,17 @@ export interface AdministrativeService {
   department: { id: number; name: string }
 }
 
+export interface DepartmentDetails {
+  id: number
+  name: string
+  description: string | null
+}
+
+export interface DepartmentContent {
+  name: string
+  description: string
+}
+
 export interface RequestSummary {
   id: number
   subject: string

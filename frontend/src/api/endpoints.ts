@@ -1,11 +1,13 @@
 import type {
   AdministrativeService,
   CurrentUser,
+  DepartmentContent,
+  DepartmentDetails,
   RequestContent,
   RequestDetails,
   RequestSummary,
 } from '../types/api'
-import { get, post } from './client'
+import { get, post, put } from './client'
 
 export const authApi = {
   me: () => get<CurrentUser>('/auth/me'),
@@ -38,4 +40,12 @@ export const staffRequestsApi = {
     post<RequestDetails>(`/staff/requests/${id}/reject`, { comment }),
   requestRevision: (id: number, comment: string) =>
     post<RequestDetails>(`/staff/requests/${id}/request-revision`, { comment }),
+}
+
+export const adminDepartmentsApi = {
+  list: () => get<DepartmentDetails[]>('/admin/departments'),
+  details: (id: string) => get<DepartmentDetails>(`/admin/departments/${encodeURIComponent(id)}`),
+  create: (content: DepartmentContent) => post<DepartmentDetails>('/admin/departments', content),
+  update: (id: string, content: DepartmentContent) =>
+    put<DepartmentDetails>(`/admin/departments/${encodeURIComponent(id)}`, content),
 }
