@@ -1,8 +1,9 @@
+import { ChevronDown, CircleAlert, Search } from 'lucide-react'
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { useTranslation } from 'react-i18next'
 
 const CONTROL =
-  'w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-neutral-900 aria-invalid:border-red-700 disabled:bg-neutral-100'
+  'w-full rounded-md border border-neutral-400 bg-white px-3 py-2 text-neutral-900 transition-colors hover:border-neutral-600 focus-visible:border-brand-700 focus-visible:outline-offset-0 aria-invalid:border-red-700 disabled:bg-neutral-100'
 
 interface FieldProps {
   label: string
@@ -19,7 +20,7 @@ interface FieldFrameProps extends FieldProps {
 function FieldFrame({ id, label, error, hint, children, footer }: FieldFrameProps) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-semibold text-neutral-900">
+      <label htmlFor={id} className="mb-1.5 block font-semibold text-neutral-900">
         {label}
       </label>
       {hint && (
@@ -29,7 +30,8 @@ function FieldFrame({ id, label, error, hint, children, footer }: FieldFrameProp
       )}
       {children}
       {error && (
-        <p id={`${id}-error`} className="mt-1 font-medium text-red-700">
+        <p id={`${id}-error`} className="mt-1.5 flex items-start gap-1.5 font-medium text-red-700">
+          <CircleAlert aria-hidden="true" className="mt-1 size-4 shrink-0" />
           {error}
         </p>
       )}
@@ -99,7 +101,22 @@ export function TextAreaField({ label, error, hint, limit, value, ...props }: Te
 }
 
 export function SearchField({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
-  return <TextField type="search" label={label} value={value} onChange={(event) => onChange(event.target.value)} />
+  const id = useId()
+
+  return (
+    <FieldFrame id={id} label={label}>
+      <div className="relative">
+        <Search aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-4.5 text-neutral-500" />
+        <input
+          id={id}
+          type="search"
+          className={`${CONTROL} pl-10`}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </div>
+    </FieldFrame>
+  )
 }
 
 interface SelectFieldProps extends FieldProps, SelectHTMLAttributes<HTMLSelectElement> {}
@@ -109,7 +126,13 @@ export function SelectField({ label, error, hint, ...props }: SelectFieldProps) 
 
   return (
     <FieldFrame id={id} label={label} error={error} hint={hint}>
-      <select id={id} className={`${CONTROL} min-h-10.5`} {...props} />
+      <div className="relative">
+        <select id={id} className={`${CONTROL} appearance-none pr-10`} {...props} />
+        <ChevronDown
+          aria-hidden="true"
+          className="pointer-events-none absolute top-3 right-3 size-4.5 text-neutral-500"
+        />
+      </div>
     </FieldFrame>
   )
 }

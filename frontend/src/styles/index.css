@@ -13,8 +13,32 @@
   --color-navy-600: #2b5497;
   --color-navy-700: #1f4079;
   --color-navy-800: #17315f;
-  --color-navy-900: #10244a;
-  --color-canvas: #f6f7f8;
+  --color-navy-900: #0f2140;
+
+  --color-brand-50: #eef4fc;
+  --color-brand-200: #b8cfee;
+  --color-brand-700: #2456a6;
+  --color-brand-800: #1c447f;
+
+  --color-attention-50: #fdf6e6;
+  --color-attention-200: #e6c987;
+  --color-attention-600: #8a5a00;
+  --color-attention-900: #5f4104;
+
+  --color-neutral-50: #f7f9fb;
+  --color-neutral-100: #eef1f5;
+  --color-neutral-200: #dde3eb;
+  --color-neutral-300: #c3ccd8;
+  --color-neutral-400: #7f8da3;
+  --color-neutral-500: #67748a;
+  --color-neutral-600: #566275;
+  --color-neutral-700: #3d4859;
+  --color-neutral-800: #283242;
+  --color-neutral-900: #161f2e;
+
+  --color-canvas: #f4f6f9;
+
+  --radius-lg: 0.625rem;
 }
 
 @layer base {
@@ -29,7 +53,7 @@
   h1,
   h2,
   h3 {
-    @apply font-serif text-navy-900;
+    @apply font-serif tracking-tight text-navy-900;
     text-wrap: balance;
   }
 
@@ -37,8 +61,12 @@
     cursor: pointer;
   }
 
+  ::selection {
+    background-color: var(--color-brand-200);
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-navy-600);
+    outline: 2px solid var(--color-brand-700);
     outline-offset: 2px;
   }
 }
