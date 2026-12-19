@@ -8,6 +8,11 @@ import { PageHeader } from '../components/PageHeader'
 import { useAuth, useCurrentUser } from '../features/auth/AuthContext'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HOME_PATHS, ProtectedRoute } from '../features/auth/ProtectedRoute'
+import { MyRequestsPage } from '../features/requests/MyRequestsPage'
+import { NewRequestPage } from '../features/requests/NewRequestPage'
+import { RequestDetailsPage } from '../features/requests/RequestDetailsPage'
+import { ServiceDetailsPage } from '../features/services/ServiceDetailsPage'
+import { ServicesPage } from '../features/services/ServicesPage'
 import { AppLayout } from '../layouts/AppLayout'
 
 export function App() {
@@ -39,6 +44,13 @@ export function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<HomeRedirect />} />
+          <Route element={<ProtectedRoute role="STUDENT" />}>
+            <Route path="/services" element={<ServicesPage />} />
+            <Route path="/services/:id" element={<ServiceDetailsPage />} />
+            <Route path="/services/:id/apply" element={<NewRequestPage />} />
+            <Route path="/requests" element={<MyRequestsPage />} />
+            <Route path="/requests/:id" element={<RequestDetailsPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Route>
