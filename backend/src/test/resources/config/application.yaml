@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: ${TEST_DB_URL:jdbc:postgresql://localhost:5432/student_services_test_db}
+    username: ${TEST_DB_USERNAME:student_services_user}
+    password: ${TEST_DB_PASSWORD:${DB_PASSWORD}}
+  jpa:
+    show-sql: false

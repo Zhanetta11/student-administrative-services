@@ -25,3 +25,8 @@ application-local.properties
 # Operating system
 .DS_Store
 Thumbs.db
+
+# Local tool files
+.claude/
+.codex/
+CLAUDE.local.md

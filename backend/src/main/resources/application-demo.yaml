@@ -1,0 +1,5 @@
+app:
+  demo:
+    student-password: ${DEMO_STUDENT_PASSWORD}
+    staff-password: ${DEMO_STAFF_PASSWORD}
+    admin-password: ${DEMO_ADMIN_PASSWORD}
