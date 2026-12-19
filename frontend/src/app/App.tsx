@@ -11,6 +11,7 @@ import { HOME_PATHS, ProtectedRoute } from '../features/auth/ProtectedRoute'
 import { MyRequestsPage } from '../features/requests/MyRequestsPage'
 import { NewRequestPage } from '../features/requests/NewRequestPage'
 import { RequestDetailsPage } from '../features/requests/RequestDetailsPage'
+import { StudentDashboardPage } from '../features/requests/StudentDashboardPage'
 import { ServiceDetailsPage } from '../features/services/ServiceDetailsPage'
 import { ServicesPage } from '../features/services/ServicesPage'
 import { AppLayout } from '../layouts/AppLayout'
@@ -45,6 +46,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route index element={<HomeRedirect />} />
           <Route element={<ProtectedRoute role="STUDENT" />}>
+            <Route path="/dashboard" element={<StudentDashboardPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/services/:id" element={<ServiceDetailsPage />} />
             <Route path="/services/:id/apply" element={<NewRequestPage />} />
