@@ -11,7 +11,9 @@
     "queue": "Department requests",
     "overview": "Overview",
     "signOut": "Sign out",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "roles": {
     "STUDENT": "Student",
