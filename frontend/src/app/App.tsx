@@ -5,6 +5,7 @@ import { Alert } from '../components/Alert'
 import { Loading } from '../components/AsyncContent'
 import { Button, buttonStyles } from '../components/Button'
 import { PageHeader } from '../components/PageHeader'
+import { AdminOverviewPage } from '../features/admin/AdminOverviewPage'
 import { useAuth, useCurrentUser } from '../features/auth/AuthContext'
 import { LoginPage } from '../features/auth/LoginPage'
 import { HOME_PATHS, ProtectedRoute } from '../features/auth/ProtectedRoute'
@@ -58,6 +59,9 @@ export function App() {
           <Route element={<ProtectedRoute role="STAFF" />}>
             <Route path="/staff" element={<StaffDashboardPage />} />
             <Route path="/staff/requests/:id" element={<StaffRequestPage />} />
+          </Route>
+          <Route element={<ProtectedRoute role="ADMIN" />}>
+            <Route path="/admin" element={<AdminOverviewPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
