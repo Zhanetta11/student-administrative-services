@@ -20,6 +20,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class DemoDataInitializer implements ApplicationRunner {
 
     private static final String ADMIN_EMAIL = "admin@demo.local";
+    private static final String STUDENT_AFFAIRS_EMAIL = "student-affairs@demo.local";
+    private static final String LEGACY_ACADEMIC_OFFICE = "Academic Affairs Office";
+    private static final String ACADEMIC_OFFICE = "Academic Office";
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
@@ -50,12 +53,17 @@ public class DemoDataInitializer implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
-        if (userRepository.existsByEmail(ADMIN_EMAIL)) {
-            return;
+        if (!userRepository.existsByEmail(ADMIN_EMAIL)) {
+            createInitialData();
         }
+        if (!userRepository.existsByEmail(STUDENT_AFFAIRS_EMAIL)) {
+            alignWithUniversityStructure();
+        }
+    }
 
+    private void createInitialData() {
         Department registrar = findOrCreateDepartment("Registrar's Office");
-        Department academicAffairs = findOrCreateDepartment("Academic Affairs Office");
+        Department academicAffairs = findOrCreateDepartment(LEGACY_ACADEMIC_OFFICE);
 
         createUser("student1@demo.local", "Demo", "Student One", Role.STUDENT, null, studentPassword);
         createUser("student2@demo.local", "Demo", "Student Two", Role.STUDENT, null, studentPassword);
@@ -72,8 +80,25 @@ public class DemoDataInitializer implements ApplicationRunner {
         createService("Schedule Correction", "Correction of errors in an individual class schedule.", academicAffairs);
     }
 
+    private void alignWithUniversityStructure() {
+        renameLegacyAcademicOffice();
+        Department studentAffairs = findOrCreateDepartment("Student Affairs Office");
+
+        createUser(STUDENT_AFFAIRS_EMAIL, "Demo", "Student Affairs Officer", Role.STAFF, studentAffairs, staffPassword);
+        createUser("student-affairs2@demo.local", "Demo", "Student Affairs Officer Two", Role.STAFF,
+                studentAffairs, staffPassword);
+    }
+
+    private void renameLegacyAcademicOffice() {
+        if (departmentRepository.findFirstByNameIgnoreCase(ACADEMIC_OFFICE).isPresent()) {
+            return;
+        }
+        departmentRepository.findByName(LEGACY_ACADEMIC_OFFICE)
+                .ifPresent(department -> department.setName(ACADEMIC_OFFICE));
+    }
+
     private Department findOrCreateDepartment(String name) {
-        return departmentRepository.findByName(name).orElseGet(() -> {
+        return departmentRepository.findFirstByNameIgnoreCase(name).orElseGet(() -> {
             Department department = new Department();
             department.setName(name);
             return departmentRepository.save(department);
