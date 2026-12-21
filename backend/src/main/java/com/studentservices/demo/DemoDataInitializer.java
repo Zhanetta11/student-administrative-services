@@ -2,11 +2,14 @@ package com.studentservices.demo;
 
 import com.studentservices.department.Department;
 import com.studentservices.department.DepartmentRepository;
+import com.studentservices.request.RequestRepository;
 import com.studentservices.service.AdministrativeService;
 import com.studentservices.service.AdministrativeServiceRepository;
 import com.studentservices.user.Role;
 import com.studentservices.user.User;
 import com.studentservices.user.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -15,18 +18,53 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Component
 @Profile("demo")
 public class DemoDataInitializer implements ApplicationRunner {
 
+    private static final Logger log = LoggerFactory.getLogger(DemoDataInitializer.class);
     private static final String ADMIN_EMAIL = "admin@demo.local";
     private static final String STUDENT_AFFAIRS_EMAIL = "student-affairs@demo.local";
     private static final String LEGACY_ACADEMIC_OFFICE = "Academic Affairs Office";
     private static final String ACADEMIC_OFFICE = "Academic Office";
+    private static final String STUDENT_AFFAIRS_OFFICE = "Student Affairs Office";
+    private static final List<CatalogEntry> STUDENT_AFFAIRS_CATALOG = List.of(
+            new CatalogEntry("Social Fund Certificate",
+                    "Certificate of study for submission to the Social Fund."),
+            new CatalogEntry("Military Registration Certificate (Form 26)",
+                    "Certificate in Form 26 for the military registration office."),
+            new CatalogEntry("English-Medium Instruction Certificate",
+                    "Confirmation that the study program is taught in English."),
+            new CatalogEntry("Temporary Graduation Certificate",
+                    "Temporary certificate confirming completion of studies."),
+            new CatalogEntry("Visa Support Certificate",
+                    "Certificate of study for a visa application."),
+            new CatalogEntry("Academic Certificate",
+                    "Official academic certificate listing completed courses. It is different from a transcript."),
+            new CatalogEntry("Temporary Release of School Leaving Certificate",
+                    "Temporary release of the original school leaving certificate kept by the university."),
+            new CatalogEntry("Return from Academic Leave",
+                    "Application to resume studies after academic leave."),
+            new CatalogEntry("Withdrawal Application",
+                    "Application to withdraw from the university."),
+            new CatalogEntry("Reinstatement Application",
+                    "Application to resume studies after withdrawal."),
+            new CatalogEntry("Change of Faculty",
+                    "Application to transfer to another faculty within the university."),
+            new CatalogEntry("Transfer from Another University",
+                    "Application to continue studies after studying at another university."),
+            new CatalogEntry("Summer School Application",
+                    "Application to take courses in the summer school."),
+            new CatalogEntry("Student Exchange Application",
+                    "Application to study at a partner university through an exchange program.")
+    );
 
     private final UserRepository userRepository;
     private final DepartmentRepository departmentRepository;
     private final AdministrativeServiceRepository administrativeServiceRepository;
+    private final RequestRepository requestRepository;
     private final PasswordEncoder passwordEncoder;
     private final String studentPassword;
     private final String staffPassword;
@@ -36,6 +74,7 @@ public class DemoDataInitializer implements ApplicationRunner {
             UserRepository userRepository,
             DepartmentRepository departmentRepository,
             AdministrativeServiceRepository administrativeServiceRepository,
+            RequestRepository requestRepository,
             PasswordEncoder passwordEncoder,
             @Value("${app.demo.student-password}") String studentPassword,
             @Value("${app.demo.staff-password}") String staffPassword,
@@ -44,6 +83,7 @@ public class DemoDataInitializer implements ApplicationRunner {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.administrativeServiceRepository = administrativeServiceRepository;
+        this.requestRepository = requestRepository;
         this.passwordEncoder = passwordEncoder;
         this.studentPassword = studentPassword;
         this.staffPassword = staffPassword;
@@ -58,6 +98,10 @@ public class DemoDataInitializer implements ApplicationRunner {
         }
         if (!userRepository.existsByEmail(STUDENT_AFFAIRS_EMAIL)) {
             alignWithUniversityStructure();
+        }
+        if (STUDENT_AFFAIRS_CATALOG.stream()
+                .noneMatch(entry -> administrativeServiceRepository.existsByName(entry.name()))) {
+            expandServiceCatalog();
         }
     }
 
@@ -82,11 +126,35 @@ public class DemoDataInitializer implements ApplicationRunner {
 
     private void alignWithUniversityStructure() {
         renameLegacyAcademicOffice();
-        Department studentAffairs = findOrCreateDepartment("Student Affairs Office");
+        Department studentAffairs = findOrCreateDepartment(STUDENT_AFFAIRS_OFFICE);
 
         createUser(STUDENT_AFFAIRS_EMAIL, "Demo", "Student Affairs Officer", Role.STAFF, studentAffairs, staffPassword);
         createUser("student-affairs2@demo.local", "Demo", "Student Affairs Officer Two", Role.STAFF,
                 studentAffairs, staffPassword);
+    }
+
+    private void expandServiceCatalog() {
+        Department studentAffairs = findOrCreateDepartment(STUDENT_AFFAIRS_OFFICE);
+
+        moveService("Enrollment Certificate", "Registrar's Office", studentAffairs);
+        moveService("Academic Leave Application", ACADEMIC_OFFICE, studentAffairs);
+
+        STUDENT_AFFAIRS_CATALOG.forEach(entry -> createService(entry.name(), entry.description(), studentAffairs));
+    }
+
+    private void moveService(String serviceName, String fromDepartmentName, Department target) {
+        departmentRepository.findFirstByNameIgnoreCase(fromDepartmentName)
+                .flatMap(source -> administrativeServiceRepository
+                        .findByDepartment_IdAndNameIgnoreCase(source.getId(), serviceName)
+                        .stream()
+                        .findFirst())
+                .ifPresent(service -> {
+                    if (requestRepository.existsByService_Id(service.getId())) {
+                        log.warn("Service '{}' has requests and stays in {}", serviceName, fromDepartmentName);
+                        return;
+                    }
+                    service.setDepartment(target);
+                });
     }
 
     private void renameLegacyAcademicOffice() {
@@ -140,5 +208,8 @@ public class DemoDataInitializer implements ApplicationRunner {
         user.setDepartment(department);
         user.setPasswordHash(passwordEncoder.encode(password));
         userRepository.save(user);
+    }
+
+    private record CatalogEntry(String name, String description) {
     }
 }

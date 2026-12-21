@@ -38,4 +38,6 @@ public interface RequestRepository
     );
 
     long countByStatus(RequestStatus status);
+
+    boolean existsByService_Id(Long serviceId);
 }

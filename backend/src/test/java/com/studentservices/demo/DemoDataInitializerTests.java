@@ -2,6 +2,10 @@ package com.studentservices.demo;
 
 import com.studentservices.department.Department;
 import com.studentservices.department.DepartmentRepository;
+import com.studentservices.request.Request;
+import com.studentservices.request.RequestRepository;
+import com.studentservices.request.RequestStatus;
+import com.studentservices.service.AdministrativeService;
 import com.studentservices.service.AdministrativeServiceRepository;
 import com.studentservices.user.Role;
 import com.studentservices.user.User;
@@ -30,6 +34,9 @@ class DemoDataInitializerTests {
     private AdministrativeServiceRepository administrativeServiceRepository;
 
     @Autowired
+    private RequestRepository requestRepository;
+
+    @Autowired
     private PasswordEncoder passwordEncoder;
 
     @Test
@@ -40,7 +47,7 @@ class DemoDataInitializerTests {
         initializer("second-password").run(null);
 
         assertEquals(users, userRepository.count());
-        assertEquals(6, administrativeServiceRepository.count());
+        assertEquals(20, administrativeServiceRepository.count());
         User student = userRepository.findByEmail("student1@demo.local").orElseThrow();
         assertTrue(passwordEncoder.matches("first-password", student.getPasswordHash()));
     }
@@ -54,7 +61,7 @@ class DemoDataInitializerTests {
         initializer("password").run(null);
 
         assertEquals(3, departmentRepository.count());
-        assertEquals(6, administrativeServiceRepository.count());
+        assertEquals(20, administrativeServiceRepository.count());
     }
 
     @Test
@@ -75,20 +82,14 @@ class DemoDataInitializerTests {
     void existingDemoDataIsUpgradedInPlace() {
         Department registrar = department("Registrar's Office");
         Department academic = department("Academic Affairs Office");
-        User admin = new User();
-        admin.setEmail("admin@demo.local");
-        admin.setFirstName("Demo");
-        admin.setLastName("Administrator");
-        admin.setRole(Role.ADMIN);
-        admin.setPasswordHash(passwordEncoder.encode("password"));
-        userRepository.save(admin);
+        user("admin@demo.local", Role.ADMIN);
 
         initializer("password").run(null);
 
         assertEquals("Academic Office", departmentRepository.findById(academic.getId()).orElseThrow().getName());
         assertEquals("Registrar's Office", departmentRepository.findById(registrar.getId()).orElseThrow().getName());
         assertEquals(3, departmentRepository.count());
-        assertEquals(0, administrativeServiceRepository.count());
+        assertEquals(14, administrativeServiceRepository.count());
         assertTrue(userRepository.existsByEmail("student-affairs@demo.local"));
         assertFalse(userRepository.existsByEmail("student1@demo.local"));
     }
@@ -106,6 +107,76 @@ class DemoDataInitializerTests {
         assertTrue(departmentRepository.findByName("Academic Affairs Office").isPresent());
     }
 
+    @Test
+    void freshRunPlacesServicesInTheirDepartments() {
+        initializer("password").run(null);
+
+        assertEquals("Student Affairs Office", departmentOf("Enrollment Certificate"));
+        assertEquals("Student Affairs Office", departmentOf("Academic Leave Application"));
+        assertEquals("Student Affairs Office", departmentOf("Temporary Release of School Leaving Certificate"));
+        assertEquals("Registrar's Office", departmentOf("Academic Transcript Request"));
+        assertEquals("Academic Office", departmentOf("Schedule Correction"));
+        assertEquals(20, administrativeServiceRepository.findByActiveTrueOrderByNameAsc().size());
+    }
+
+    @Test
+    void serviceWithRequestsStaysInItsDepartment() {
+        Department registrar = department("Registrar's Office");
+        department("Academic Affairs Office");
+        user("admin@demo.local", Role.ADMIN);
+        AdministrativeService certificate = new AdministrativeService();
+        certificate.setName("Enrollment Certificate");
+        certificate.setDescription("Existing service");
+        certificate.setDepartment(registrar);
+        administrativeServiceRepository.save(certificate);
+        Request request = new Request();
+        request.setStudent(user("student1@demo.local", Role.STUDENT));
+        request.setService(certificate);
+        request.setSubject("Existing request");
+        request.setDescription("Existing request description");
+        request.setStatus(RequestStatus.SUBMITTED);
+        requestRepository.save(request);
+
+        initializer("password").run(null);
+
+        assertEquals("Registrar's Office", departmentOf("Enrollment Certificate"));
+        assertEquals("Existing service", service("Enrollment Certificate").getDescription());
+    }
+
+    @Test
+    void disabledAndRenamedServicesAreNotRestored() {
+        initializer("password").run(null);
+        service("Withdrawal Application").setActive(false);
+        service("Social Fund Certificate").setName("Social Fund Reference");
+
+        initializer("password").run(null);
+
+        assertFalse(service("Withdrawal Application").isActive());
+        assertFalse(administrativeServiceRepository.existsByName("Social Fund Certificate"));
+        assertEquals(20, administrativeServiceRepository.count());
+    }
+
+    private String departmentOf(String serviceName) {
+        return service(serviceName).getDepartment().getName();
+    }
+
+    private AdministrativeService service(String name) {
+        return administrativeServiceRepository.findAllByOrderByNameAsc().stream()
+                .filter(service -> service.getName().equals(name))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private User user(String email, Role role) {
+        User user = new User();
+        user.setEmail(email);
+        user.setFirstName("Demo");
+        user.setLastName("User");
+        user.setRole(role);
+        user.setPasswordHash(passwordEncoder.encode("password"));
+        return userRepository.save(user);
+    }
+
     private Department department(String name) {
         Department department = new Department();
         department.setName(name);
@@ -115,6 +186,6 @@ class DemoDataInitializerTests {
     private DemoDataInitializer initializer(String password) {
         return new DemoDataInitializer(
                 userRepository, departmentRepository, administrativeServiceRepository,
-                passwordEncoder, password, password, password);
+                requestRepository, passwordEncoder, password, password, password);
     }
 }
