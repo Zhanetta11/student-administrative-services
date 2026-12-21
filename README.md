@@ -160,7 +160,8 @@ cd backend
 ```
 
 The API is available at `http://localhost:8081`. The `demo` profile creates synthetic accounts,
-departments and services. Without it the application starts with an empty database and no accounts.
+two departments and 20 services based on the published services of Ala-Too International University.
+Without it the application starts with an empty database and no accounts.
 
 ### 4. Start the frontend
 
@@ -179,20 +180,21 @@ Open `http://localhost:5173`. The development server forwards `/api` requests to
 | Email | Role | Department |
 |---|---|---|
 | `student1@demo.local`, `student2@demo.local` | Student | |
+| `student-affairs@demo.local`, `student-affairs2@demo.local` | Staff | Student Affairs Office |
 | `registrar@demo.local`, `registrar2@demo.local` | Staff | Registrar's Office |
-| `academic@demo.local` | Staff | Academic Affairs Office |
 | `admin@demo.local` | Administrator | |
 
 The passwords are the values of the `DEMO_*` variables at the time the accounts were created.
 Demo data is created once, so later changes to these variables do not affect existing accounts.
+Student Affairs Office handles certificates and study status applications, such as academic leave,
+withdrawal and reinstatement. Registrar's Office handles course registration and course adaptation.
 
 To see the whole process:
 
-1. Sign in as `admin@demo.local` and create a service for the Registrar's Office.
-2. Sign in as `student1@demo.local` and submit a request for that service.
-3. Sign in as `registrar@demo.local`, claim the request and return it for revision.
-4. As the student, correct the request and send it again.
-5. As the reviewer, resume the review and approve the request.
+1. Sign in as `student1@demo.local` and submit a request for the Course Registration Request service.
+2. Sign in as `registrar@demo.local`, claim the request and return it for revision.
+3. As the student, correct the request and send it again.
+4. As the reviewer, resume the review and approve the request.
 
 ## Testing
 

@@ -30,6 +30,21 @@ public class DemoDataInitializer implements ApplicationRunner {
     private static final String LEGACY_ACADEMIC_OFFICE = "Academic Affairs Office";
     private static final String ACADEMIC_OFFICE = "Academic Office";
     private static final String STUDENT_AFFAIRS_OFFICE = "Student Affairs Office";
+    private static final String REGISTRARS_OFFICE = "Registrar's Office";
+    private static final String ACADEMIC_STAFF_EMAIL = "academic@demo.local";
+    private static final List<CatalogEntry> MOVED_TO_STUDENT_AFFAIRS = List.of(
+            new CatalogEntry("Enrollment Certificate", "Official confirmation of current student status."),
+            new CatalogEntry("Academic Transcript Request", "Official record of completed courses and grades."),
+            new CatalogEntry("Academic Leave Application", "Request for a temporary break from studies.")
+    );
+    private static final List<CatalogEntry> REGISTRAR_CATALOG = List.of(
+            new CatalogEntry("Course Registration Request",
+                    "Request for registration in courses for the semester."),
+            new CatalogEntry("Course Adaptation Request",
+                    "Request to adapt previously completed courses to the current curriculum."),
+            new CatalogEntry("Add/Drop Course Request",
+                    "Request to add or drop a course after registration.")
+    );
     private static final List<CatalogEntry> STUDENT_AFFAIRS_CATALOG = List.of(
             new CatalogEntry("Social Fund Certificate",
                     "Certificate of study for submission to the Social Fund."),
@@ -99,29 +114,34 @@ public class DemoDataInitializer implements ApplicationRunner {
         if (!userRepository.existsByEmail(STUDENT_AFFAIRS_EMAIL)) {
             alignWithUniversityStructure();
         }
-        if (STUDENT_AFFAIRS_CATALOG.stream()
-                .noneMatch(entry -> administrativeServiceRepository.existsByName(entry.name()))) {
+        if (noneExists(STUDENT_AFFAIRS_CATALOG)) {
             expandServiceCatalog();
+        }
+        if (noneExists(REGISTRAR_CATALOG)) {
+            reassignRegistrarResponsibilities();
         }
     }
 
+    private boolean noneExists(List<CatalogEntry> catalog) {
+        return catalog.stream().noneMatch(entry -> administrativeServiceRepository.existsByName(entry.name()));
+    }
+
     private void createInitialData() {
-        Department registrar = findOrCreateDepartment("Registrar's Office");
-        Department academicAffairs = findOrCreateDepartment(LEGACY_ACADEMIC_OFFICE);
+        Department studentAffairs = findOrCreateDepartment(STUDENT_AFFAIRS_OFFICE);
+        Department registrar = findOrCreateDepartment(REGISTRARS_OFFICE);
 
         createUser("student1@demo.local", "Demo", "Student One", Role.STUDENT, null, studentPassword);
         createUser("student2@demo.local", "Demo", "Student Two", Role.STUDENT, null, studentPassword);
+        createUser(STUDENT_AFFAIRS_EMAIL, "Demo", "Student Affairs Officer", Role.STAFF, studentAffairs, staffPassword);
+        createUser("student-affairs2@demo.local", "Demo", "Student Affairs Officer Two", Role.STAFF,
+                studentAffairs, staffPassword);
         createUser("registrar@demo.local", "Demo", "Registrar", Role.STAFF, registrar, staffPassword);
         createUser("registrar2@demo.local", "Demo", "Registrar Two", Role.STAFF, registrar, staffPassword);
-        createUser("academic@demo.local", "Demo", "Academic Officer", Role.STAFF, academicAffairs, staffPassword);
         createUser(ADMIN_EMAIL, "Demo", "Administrator", Role.ADMIN, null, adminPassword);
 
-        createService("Enrollment Certificate", "Official confirmation of current student status.", registrar);
-        createService("Academic Transcript Request", "Official record of completed courses and grades.", registrar);
-        createService("General Administrative Inquiry", "Questions not covered by other services.", registrar);
-        createService("Academic Leave Application", "Request for a temporary break from studies.", academicAffairs);
-        createService("Course Credit Transfer", "Recognition of credits earned in another program.", academicAffairs);
-        createService("Schedule Correction", "Correction of errors in an individual class schedule.", academicAffairs);
+        MOVED_TO_STUDENT_AFFAIRS.forEach(entry -> createService(entry.name(), entry.description(), studentAffairs));
+        STUDENT_AFFAIRS_CATALOG.forEach(entry -> createService(entry.name(), entry.description(), studentAffairs));
+        REGISTRAR_CATALOG.forEach(entry -> createService(entry.name(), entry.description(), registrar));
     }
 
     private void alignWithUniversityStructure() {
@@ -140,6 +160,47 @@ public class DemoDataInitializer implements ApplicationRunner {
         moveService("Academic Leave Application", ACADEMIC_OFFICE, studentAffairs);
 
         STUDENT_AFFAIRS_CATALOG.forEach(entry -> createService(entry.name(), entry.description(), studentAffairs));
+    }
+
+    private void reassignRegistrarResponsibilities() {
+        Department studentAffairs = findOrCreateDepartment(STUDENT_AFFAIRS_OFFICE);
+        Department registrar = findOrCreateDepartment(REGISTRARS_OFFICE);
+
+        MOVED_TO_STUDENT_AFFAIRS.forEach(entry -> relocateService(entry, studentAffairs));
+        administrativeServiceRepository.findByDepartment_IdAndNameIgnoreCase(
+                        registrar.getId(), "General Administrative Inquiry")
+                .forEach(service -> service.setActive(false));
+        departmentRepository.findFirstByNameIgnoreCase(ACADEMIC_OFFICE).ifPresent(academicOffice ->
+                administrativeServiceRepository.findByDepartment_Id(academicOffice.getId())
+                        .forEach(service -> service.setActive(false)));
+        userRepository.findByEmail(ACADEMIC_STAFF_EMAIL).ifPresent(user -> user.setActive(false));
+
+        REGISTRAR_CATALOG.forEach(entry -> createService(entry.name(), entry.description(), registrar));
+    }
+
+    private void relocateService(CatalogEntry entry, Department target) {
+        for (AdministrativeService service : administrativeServiceRepository.findAllByOrderByNameAsc()) {
+            if (!service.getName().equalsIgnoreCase(entry.name())
+                    || service.getDepartment().getId().equals(target.getId())) {
+                continue;
+            }
+            boolean targetHasService = !administrativeServiceRepository
+                    .findByDepartment_IdAndNameIgnoreCase(target.getId(), entry.name()).isEmpty();
+            if (!targetHasService && !requestRepository.existsByService_Id(service.getId())) {
+                service.setDepartment(target);
+                continue;
+            }
+            log.warn("Service '{}' is disabled in {} and provided by {}",
+                    entry.name(), service.getDepartment().getName(), target.getName());
+            service.setActive(false);
+            if (!targetHasService) {
+                AdministrativeService replacement = new AdministrativeService();
+                replacement.setName(entry.name());
+                replacement.setDescription(entry.description());
+                replacement.setDepartment(target);
+                administrativeServiceRepository.save(replacement);
+            }
+        }
     }
 
     private void moveService(String serviceName, String fromDepartmentName, Department target) {

@@ -21,4 +21,6 @@ public interface AdministrativeServiceRepository
     List<AdministrativeService> findByDepartment_IdAndNameIgnoreCase(Long departmentId, String name);
 
     boolean existsByName(String name);
+
+    List<AdministrativeService> findByDepartment_Id(Long departmentId);
 }

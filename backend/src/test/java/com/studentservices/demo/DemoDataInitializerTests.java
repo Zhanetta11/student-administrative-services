@@ -16,6 +16,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -56,22 +58,25 @@ class DemoDataInitializerTests {
     void renamedRecordsAreNotCreatedAgain() {
         initializer("password").run(null);
         departmentRepository.findByName("Registrar's Office").orElseThrow().setName("Student Records Office");
+        departmentRepository.findByName("Student Affairs Office").orElseThrow().setName("Student Office");
         administrativeServiceRepository.findByActiveTrueOrderByNameAsc().getFirst().setName("Renamed Service");
 
         initializer("password").run(null);
 
-        assertEquals(3, departmentRepository.count());
+        assertEquals(2, departmentRepository.count());
         assertEquals(20, administrativeServiceRepository.count());
+        assertTrue(departmentRepository.findByName("Student Records Office").isPresent());
+        assertTrue(departmentRepository.findByName("Student Office").isPresent());
     }
 
     @Test
-    void freshRunCreatesUniversityDepartmentsAndStaff() {
+    void freshRunCreatesOnlyStudentAffairsAndRegistrar() {
         initializer("password").run(null);
 
+        assertEquals(2, departmentRepository.count());
         assertTrue(departmentRepository.findByName("Student Affairs Office").isPresent());
         assertTrue(departmentRepository.findByName("Registrar's Office").isPresent());
-        assertTrue(departmentRepository.findByName("Academic Office").isPresent());
-        assertFalse(departmentRepository.findByName("Academic Affairs Office").isPresent());
+        assertFalse(userRepository.existsByEmail("academic@demo.local"));
         User officer = userRepository.findByEmail("student-affairs@demo.local").orElseThrow();
         assertEquals("Student Affairs Office", officer.getDepartment().getName());
         assertEquals(Role.STAFF, officer.getRole());
@@ -79,100 +84,139 @@ class DemoDataInitializerTests {
     }
 
     @Test
+    void freshRunPlacesServicesInTheirDepartments() {
+        initializer("password").run(null);
+
+        assertEquals("Student Affairs Office", departmentOf("Enrollment Certificate"));
+        assertEquals("Student Affairs Office", departmentOf("Academic Transcript Request"));
+        assertEquals("Student Affairs Office", departmentOf("Academic Leave Application"));
+        assertEquals("Student Affairs Office", departmentOf("Temporary Release of School Leaving Certificate"));
+        assertEquals(List.of("Add/Drop Course Request", "Course Adaptation Request", "Course Registration Request"),
+                activeServiceNames("Registrar's Office"));
+        assertEquals(20, administrativeServiceRepository.findByActiveTrueOrderByNameAsc().size());
+    }
+
+    @Test
     void existingDemoDataIsUpgradedInPlace() {
         Department registrar = department("Registrar's Office");
         Department academic = department("Academic Affairs Office");
-        user("admin@demo.local", Role.ADMIN);
+        user("admin@demo.local", Role.ADMIN, null);
+        AdministrativeService transcript = service("Academic Transcript Request", registrar);
 
         initializer("password").run(null);
 
         assertEquals("Academic Office", departmentRepository.findById(academic.getId()).orElseThrow().getName());
         assertEquals("Registrar's Office", departmentRepository.findById(registrar.getId()).orElseThrow().getName());
         assertEquals(3, departmentRepository.count());
-        assertEquals(14, administrativeServiceRepository.count());
+        assertEquals("Student Affairs Office", transcript.getDepartment().getName());
+        assertTrue(transcript.isActive());
+        assertEquals(18, administrativeServiceRepository.count());
         assertTrue(userRepository.existsByEmail("student-affairs@demo.local"));
         assertFalse(userRepository.existsByEmail("student1@demo.local"));
     }
 
     @Test
-    void administratorChangesSurviveRepeatedRuns() {
-        initializer("password").run(null);
-        departmentRepository.findByName("Student Affairs Office").orElseThrow().setName("Student Office");
-        departmentRepository.findByName("Academic Office").orElseThrow().setName("Academic Affairs Office");
-
-        initializer("password").run(null);
-
-        assertEquals(3, departmentRepository.count());
-        assertTrue(departmentRepository.findByName("Student Office").isPresent());
-        assertTrue(departmentRepository.findByName("Academic Affairs Office").isPresent());
-    }
-
-    @Test
-    void freshRunPlacesServicesInTheirDepartments() {
-        initializer("password").run(null);
-
-        assertEquals("Student Affairs Office", departmentOf("Enrollment Certificate"));
-        assertEquals("Student Affairs Office", departmentOf("Academic Leave Application"));
-        assertEquals("Student Affairs Office", departmentOf("Temporary Release of School Leaving Certificate"));
-        assertEquals("Registrar's Office", departmentOf("Academic Transcript Request"));
-        assertEquals("Academic Office", departmentOf("Schedule Correction"));
-        assertEquals(20, administrativeServiceRepository.findByActiveTrueOrderByNameAsc().size());
-    }
-
-    @Test
-    void serviceWithRequestsStaysInItsDepartment() {
+    void serviceWithRequestsIsDisabledAndReplaced() {
         Department registrar = department("Registrar's Office");
         department("Academic Affairs Office");
-        user("admin@demo.local", Role.ADMIN);
-        AdministrativeService certificate = new AdministrativeService();
-        certificate.setName("Enrollment Certificate");
-        certificate.setDescription("Existing service");
-        certificate.setDepartment(registrar);
-        administrativeServiceRepository.save(certificate);
-        Request request = new Request();
-        request.setStudent(user("student1@demo.local", Role.STUDENT));
-        request.setService(certificate);
-        request.setSubject("Existing request");
-        request.setDescription("Existing request description");
-        request.setStatus(RequestStatus.SUBMITTED);
-        requestRepository.save(request);
+        user("admin@demo.local", Role.ADMIN, null);
+        AdministrativeService certificate = service("Enrollment Certificate", registrar);
+        Request request = request(certificate);
 
         initializer("password").run(null);
 
-        assertEquals("Registrar's Office", departmentOf("Enrollment Certificate"));
-        assertEquals("Existing service", service("Enrollment Certificate").getDescription());
+        assertFalse(certificate.isActive());
+        assertEquals("Registrar's Office", certificate.getDepartment().getName());
+        assertEquals("Existing service", certificate.getDescription());
+        assertEquals(certificate.getId(), requestRepository.findById(request.getId()).orElseThrow().getService().getId());
+        assertTrue(activeServiceNames("Student Affairs Office").contains("Enrollment Certificate"));
+        assertFalse(activeServiceNames("Registrar's Office").contains("Enrollment Certificate"));
+    }
+
+    @Test
+    void academicOfficeIsHiddenWithoutLosingData() {
+        Department registrar = department("Registrar's Office");
+        Department academic = department("Academic Affairs Office");
+        user("admin@demo.local", Role.ADMIN, null);
+        User academicStaff = user("academic@demo.local", Role.STAFF, academic);
+        AdministrativeService inquiry = service("General Administrative Inquiry", registrar);
+        AdministrativeService schedule = service("Schedule Correction", academic);
+        AdministrativeService credits = service("Course Credit Transfer", academic);
+        Request request = request(schedule);
+
+        initializer("password").run(null);
+
+        assertFalse(schedule.isActive());
+        assertFalse(credits.isActive());
+        assertFalse(inquiry.isActive());
+        assertFalse(academicStaff.isActive());
+        assertEquals("Academic Office", schedule.getDepartment().getName());
+        assertTrue(requestRepository.findById(request.getId()).isPresent());
+        assertTrue(activeServiceNames("Academic Office").isEmpty());
+        assertEquals(List.of("Add/Drop Course Request", "Course Adaptation Request", "Course Registration Request"),
+                activeServiceNames("Registrar's Office"));
     }
 
     @Test
     void disabledAndRenamedServicesAreNotRestored() {
         initializer("password").run(null);
-        service("Withdrawal Application").setActive(false);
-        service("Social Fund Certificate").setName("Social Fund Reference");
+        findService("Withdrawal Application").setActive(false);
+        findService("Course Adaptation Request").setActive(false);
+        findService("Social Fund Certificate").setName("Social Fund Reference");
+        findService("Course Registration Request").setName("Course Enrollment Request");
 
         initializer("password").run(null);
 
-        assertFalse(service("Withdrawal Application").isActive());
+        assertFalse(findService("Withdrawal Application").isActive());
+        assertFalse(findService("Course Adaptation Request").isActive());
         assertFalse(administrativeServiceRepository.existsByName("Social Fund Certificate"));
+        assertFalse(administrativeServiceRepository.existsByName("Course Registration Request"));
         assertEquals(20, administrativeServiceRepository.count());
     }
 
-    private String departmentOf(String serviceName) {
-        return service(serviceName).getDepartment().getName();
+    private List<String> activeServiceNames(String departmentName) {
+        return administrativeServiceRepository.findByActiveTrueOrderByNameAsc().stream()
+                .filter(service -> service.getDepartment().getName().equals(departmentName))
+                .map(AdministrativeService::getName)
+                .toList();
     }
 
-    private AdministrativeService service(String name) {
+    private String departmentOf(String serviceName) {
+        return findService(serviceName).getDepartment().getName();
+    }
+
+    private AdministrativeService findService(String name) {
         return administrativeServiceRepository.findAllByOrderByNameAsc().stream()
                 .filter(service -> service.getName().equals(name))
                 .findFirst()
                 .orElseThrow();
     }
 
-    private User user(String email, Role role) {
+    private AdministrativeService service(String name, Department department) {
+        AdministrativeService service = new AdministrativeService();
+        service.setName(name);
+        service.setDescription("Existing service");
+        service.setDepartment(department);
+        return administrativeServiceRepository.save(service);
+    }
+
+    private Request request(AdministrativeService service) {
+        Request request = new Request();
+        request.setStudent(user("student-" + service.getId() + "@demo.local", Role.STUDENT, null));
+        request.setService(service);
+        request.setSubject("Existing request");
+        request.setDescription("Existing request description");
+        request.setStatus(RequestStatus.SUBMITTED);
+        return requestRepository.save(request);
+    }
+
+    private User user(String email, Role role, Department department) {
         User user = new User();
         user.setEmail(email);
         user.setFirstName("Demo");
         user.setLastName("User");
         user.setRole(role);
+        user.setDepartment(department);
         user.setPasswordHash(passwordEncoder.encode("password"));
         return userRepository.save(user);
     }
